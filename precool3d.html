@@ -7474,7 +7474,11 @@ header {
   function initDataBridge() {
     window.addEventListener('message', function (ev) {
       var d = ev && ev.data;
-      if (d && d.type === 'precool3d:data') applyLiveData(d.payload || d, 'board');
+      if (d && d.type === 'precool3d:data') {
+      var p = d.payload || d;
+      // 公网监控页的 MQTT 帧由父页转发进来：徽标仍应显示 MQTT，而不是误标成"板载"。
+      applyLiveData(p, (p && p.source === 'mqtt') ? 'mqtt' : 'board');
+    }
     });
     window.Precool3D = {
       version: 'm3-live-2',
