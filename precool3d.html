@@ -7477,7 +7477,7 @@ header {
       if (d && d.type === 'precool3d:data') {
       var p = d.payload || d;
       // 公网监控页的 MQTT 帧由父页转发进来：徽标仍应显示 MQTT，而不是误标成"板载"。
-      applyLiveData(p, (p && p.source === 'mqtt') ? 'mqtt' : 'board');
+      applyLiveData(p, (p && (p.conn === 'mqtt' || p.source === 'mqtt')) ? 'mqtt' : 'board');
     }
     });
     window.Precool3D = {

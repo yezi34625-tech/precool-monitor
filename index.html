@@ -3113,6 +3113,8 @@ boot();
     return {
       real:!!state.real,
       source:state.source||'simulation',
+      // 3D 弹层用来判断数据是监控页 MQTT 推来的还是板载采集/演示推来的
+      conn:(typeof Conn!=='undefined'&&Conn.cfg)?Conn.cfg.dataSource:'',
       time:fmtTime(state.lastUpdate||new Date()),
       updatedAt:(state.lastUpdate||new Date()).getTime(),
       batch:b?b.id:(state.batch||''),
