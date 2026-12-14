@@ -978,6 +978,7 @@ tbody tr:hover td{background:#F2F7FE}
     <button type="button" class="tab-btn" data-tab="temp">温度</button>
     <button type="button" class="tab-btn" data-tab="alarm" id="tabAlarm">报警<span class="tab-badge" id="tabAlarmBadge">0</span></button>
     <button type="button" class="tab-btn" data-tab="zone">库区</button>
+    <button type="button" class="tab-btn" data-tab="cam" id="tabCam">摄像头</button>
     <button type="button" class="tab-btn" data-tab="energy">能耗</button>
     <button type="button" class="tab-btn" data-tab="system">系统</button>
     <span class="tab-grow"></span>
@@ -986,6 +987,29 @@ tbody tr:hover td{background:#F2F7FE}
   </nav>
 
   <div class="pane-stack" id="paneStack">
+  <!-- ============ 第 2 段 · 首屏结论区 ============ -->
+  <section class="card" data-pane="cam" id="camCard">
+    <div class="card-head">
+      <div class="card-title"><span class="bar"></span>库内摄像头 <span class="en">Camera · OV2640</span></div>
+      <div class="hd-tags">
+        <span class="tag" id="camState">检测中…</span>
+        <button type="button" class="btn sm" id="camRefresh">刷新画面</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1 1 360px;min-width:260px;background:#F4F7FB;border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;text-align:center">
+        <img id="camImg" alt="板载摄像头画面" style="display:block;width:100%;max-height:520px;object-fit:contain;background:#EEF3F9">
+      </div>
+      <div style="flex:0 1 260px;font-size:12.5px;line-height:1.8;color:var(--t60)">
+        <div><b>传感器</b>：OV2640（板载）</div>
+        <div><b>分辨率</b>：VGA 640×480 · JPEG</div>
+        <div><b>采样</b>：板载约 1.5 秒 / 公网约 4 秒一帧</div>
+        <div><b>入口</b>：板载 <code>/api/cam.jpg</code>；公网 <code>MQTT …/cam</code></div>
+        <div class="card-note" style="margin-top:8px">板载页同源直连；公网页通过 MQTT 中继接收板子发布的 JPEG 快照（需板子连上外网并发布 /cam）。</div>
+      </div>
+    </div>
+    <div class="card-note" id="camMeta">正在检测摄像头…</div>
+  </section>
   <!-- ============ 第 2 段 · 首屏结论区 ============ -->
   <section class="conclusion" id="kpis" data-pane="overview">
     <div class="status-card" id="statusCard">
@@ -2168,6 +2192,93 @@ function initTabs(){
     off.onclick=function(){document.body.classList.add('tabs-on');setTab(TAB_STATE.current);location.reload()};
   });
   setTab(saved);
+  initCam();
+}
+/* OV2640 摄像头：板载页走同源 /api/cam.jpg；公网/非板载页走 MQTT <prefix>/cam 接收 JPEG */
+var CAM={busy:false, mode:'', objUrl:'', cli:null};
+function refreshCam(){
+  if(CAM.busy) return;
+  var img=document.getElementById('camImg'); if(!img) return;
+  if(CAM.mode==='mqtt'){
+    var meta0=document.getElementById('camMeta');
+    if(meta0) meta0.textContent='公网模式：摄像头画面通过 MQTT 同步（约 4 秒一帧）';
+    return;
+  }
+  CAM.busy=true;
+  var probe=new Image();
+  probe.onload=function(){ img.src=probe.src; img.style.display='block'; CAM.busy=false; };
+  probe.onerror=function(){ img.style.display='none'; CAM.busy=false; };
+  probe.src='/api/cam.jpg?t='+Date.now();
+}
+function camMqttTopic(){
+  var base='';
+  try { base = (Conn && Conn.cfg && Conn.cfg.mqttTopic) || DEFAULT_CONFIG.mqttTopic || ''; } catch(e){}
+  if(!base) return '';
+  return /\/frame$/.test(base) ? base.replace(/\/frame$/,'/cam') : (base.replace(/\/+$/,'') + '/cam');
+}
+function camMqttStart(){
+  var img=document.getElementById('camImg'), st=document.getElementById('camState'), meta=document.getElementById('camMeta');
+  if(typeof mqtt==='undefined'){
+    if(st) st.textContent='不可用';
+    if(meta) meta.textContent='页面未内置 mqtt.js，无法接收公网摄像头画面';
+    return;
+  }
+  var url = (Conn && Conn.cfg && Conn.cfg.mqttBroker) || DEFAULT_CONFIG.mqttBroker || 'wss://broker.emqx.io:8084/mqtt';
+  var topic = camMqttTopic();
+  CAM.mode='mqtt';
+  if(st) st.textContent='等待画面…';
+  if(meta) meta.textContent='公网模式：通过 MQTT 主题 '+topic+' 接收摄像头 JPEG 快照';
+  try{
+    if(CAM.cli) { try{ CAM.cli.end(true); }catch(e){} }
+    CAM.cli = mqtt.connect(url, { clientId:'cam-web-'+Date.now().toString(16), connectTimeout:8000, reconnectPeriod:4000, clean:true });
+    CAM.cli.on('connect', function(){ CAM.cli.subscribe(topic, {qos:0}); });
+    CAM.cli.on('message', function(t, payload){
+      try{
+        var data = (payload instanceof Uint8Array) ? payload : new Uint8Array(payload);
+        if(!data.length) return;
+        var blob = new Blob([data], {type:'image/jpeg'});
+        var u = URL.createObjectURL(blob);
+        if(img){
+          var old=CAM.objUrl;
+          img.onload=function(){ if(old) URL.revokeObjectURL(old); };
+          img.src=u; img.style.display='block';
+          CAM.objUrl=u;
+        }
+        if(st) st.textContent='在线 · OV2640 · VGA';
+        if(meta) meta.textContent='公网模式：MQTT 实时快照 · '+topic+' · 约 4 秒一帧';
+        CAM.busy=false;
+      }catch(e){}
+    });
+    CAM.cli.on('error', function(e){
+      if(st) st.textContent='连接失败';
+      if(meta) meta.textContent='MQTT 摄像头通道错误：'+((e && e.message) || e);
+    });
+  }catch(e){
+    if(st) st.textContent='不可用';
+    if(meta) meta.textContent='MQTT 摄像头通道启动失败：'+e.message;
+  }
+}
+function initCam(){
+  var st=document.getElementById('camState'), meta=document.getElementById('camMeta');
+  var img0=document.getElementById('camImg'); if(img0) img0.style.display='none';
+  var btn=document.getElementById('camRefresh');
+  if(btn) btn.addEventListener('click',refreshCam);
+  var boardPage = (location.protocol==='http:' || location.protocol==='https:') && !/github\.io$/i.test(location.hostname);
+  if(boardPage){
+    fetch('/api/cam',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      if(j && j.ok){
+        CAM.mode='http';
+        if(st) st.textContent='在线 · OV2640 · VGA';
+        if(meta) meta.textContent='快照接口：/api/cam.jpg · 摄像头已就绪，每 1.5 秒自动刷新';
+        refreshCam();
+      } else { camMqttStart(); }
+    }).catch(function(){ camMqttStart(); });
+  } else {
+    camMqttStart();
+  }
+  setInterval(function(){
+    if(TAB_STATE.current==='cam' && CAM.mode==='http') refreshCam();
+  },1500);
 }
 /* 报警标签未处理数徽标（渲染后调用） */
 function updateTabBadge(){
