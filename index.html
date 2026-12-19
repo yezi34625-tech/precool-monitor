@@ -1015,7 +1015,7 @@ tbody tr:hover td{background:#F2F7FE}
     <div class="status-card" id="statusCard">
       <div class="sc-head">
         <span class="sc-lbl">库区状态</span>
-        <span class="tag tag-demo" title="界面演示状态，非实测结果">演示数据</span>
+        <span class="tag tag-demo auto-hide-real" title="界面演示状态，非实测结果">演示数据</span>
         <span class="sc-dot" aria-hidden="true"></span>
       </div>
       <div class="sc-word" id="kpiStatus">—</div>
@@ -1023,7 +1023,7 @@ tbody tr:hover td{background:#F2F7FE}
     </div>
     <div class="kpi-quad">
       <div class="kpi">
-        <div class="k-label">当前批次 <span class="tag tag-demo" title="界面演示批次，非实测结果">演示数据</span></div>
+        <div class="k-label">当前批次 <span class="tag tag-demo auto-hide-real" title="界面演示批次，非实测结果">演示数据</span></div>
         <div class="k-val sm" id="kpiBatch">—</div>
         <div class="k-sub" id="kpiBatchSub">—</div>
       </div>
@@ -1033,7 +1033,7 @@ tbody tr:hover td{background:#F2F7FE}
         <div class="k-sub" id="kpiEnergySub">—</div>
       </div>
       <div class="kpi" id="kpiAlarmsCard">
-        <div class="k-label">报警数量 <span class="tag tag-demo" title="界面演示报警，非实测结果">演示数据</span></div>
+        <div class="k-label">报警数量 <span class="tag tag-demo auto-hide-real" title="界面演示报警，非实测结果">演示数据</span></div>
         <div class="k-val" id="kpiAlarms">—</div>
         <div class="k-sub" id="kpiAlarmsSub">—</div>
       </div>
@@ -2156,6 +2156,8 @@ function renderHistory(){
 }
 
 function renderAll(){
+  /* 实时数据接入时，隐藏静态写死的"演示数据"标签；切回演示模式时恢复 */
+  document.querySelectorAll('.auto-hide-real').forEach(function(el){ el.style.display = state.real ? 'none' : ''; });
   renderControls();renderKPI();renderThrStrip();renderLive();renderConnBar();renderConnStatus();renderPlan();
   renderPoints();renderCharts();renderAlarms();renderEnergy();renderGate();
   renderStatusLegend();renderHistory();
@@ -2944,7 +2946,7 @@ function renderLive(){
   const dmap={};ch.changed.forEach(c=>dmap[c.id]=c.d);
   const src=state.source==='simulation'?'模拟/演示数据源':'采集硬件（'+state.source+'）';
   $('liveMeta').innerHTML=
-    '<span class="lm-k">当前数据源</span><span class="lm-v">'+esc(src)+'</span>'+TAG.demo+
+    '<span class="lm-k">当前数据源</span><span class="lm-v">'+esc(src)+'</span>'+(state.real?'':TAG.demo)+
     '<span class="lm-k">连接状态</span><span class="lm-v">'+esc(state.connText.split(' · ')[0])+'</span>'+
     '<span class="lm-k">本会话接收帧</span><span class="lm-v">'+state.frameCount+'</span>'+
     '<span class="lm-k">本轮变化测点</span><span class="lm-v">'+ch.changed.length+'</span>'+
