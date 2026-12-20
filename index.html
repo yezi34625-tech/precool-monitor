@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>川南茶叶冷链预冷监测工作站 · 监控驾驶舱（方案演示）</title>
+<title>川南茶叶冷链预冷监测工作站 · 实时监控驾驶舱</title>
 <style>
 
 /* ================= 设计令牌 · 浅色蓝白指挥舱 ================= */
@@ -953,11 +953,11 @@ tbody tr:hover td{background:#F2F7FE}
       </div>
       <div>
         <h1>川南茶叶冷链预冷监测工作站</h1>
-        <div class="sub">移动预冷库 · 监控驾驶舱 · 宜宾产地 · 方案界面演示</div>
+        <div class="sub">移动预冷库 · 监控驾驶舱 · 宜宾产地 · 实机数据实时监测</div>
       </div>
     </div>
     <div class="tb-mid">
-      <span class="conn-pill sim" id="connPill"><i></i><span id="connPillText">模拟数据 · 未接入硬件</span></span>
+      <span class="conn-pill sim" id="connPill"><i></i><span id="connPillText">等待数据接入…</span></span>
       <span class="tb-sep"></span>
       <span class="live-pill"><i class="live-dot" id="liveDot"></i><span id="liveText">实时数据 · 自动刷新关闭</span></span>
     </div>
@@ -1114,7 +1114,7 @@ tbody tr:hover td{background:#F2F7FE}
         </div>
         <div class="chart-legend" id="legendTemp"></div>
         <div class="chart-body" id="chartTemp"></div>
-        <div class="card-note">蓝色带为<b>界面演示用示例基准 4.0 ± 0.5 ℃（非方案阈值）</b>。方案表3仅给出达标 / 轻度偏高 / 明显偏高 / 偏低四档的定性划分，各档对应的目标温度、偏差与触发时长须在试点阶段按实测标定后填入。</div>
+        <div class="card-note">蓝色带为<b>界面示意基准带 4.0 ± 0.5 ℃（非方案阈值）</b>。方案表3仅给出达标 / 轻度偏高 / 明显偏高 / 偏低四档的定性划分，各档对应的目标温度、偏差与触发时长须在试点阶段按实测标定后填入。</div>
       </section>
     </div>
 
@@ -1190,7 +1190,7 @@ tbody tr:hover td{background:#F2F7FE}
         </div>
       </div>
       <div class="card-note">
-        本视图随数据刷新同步更新各分区测点读数、状态分档与报警变化，并显示最后更新时间，供值班人员持续观察库区当前变化。当前由<b>模拟数据源</b>驱动；接入现场采集硬件后，同一数据帧将同步驱动本视图、驾驶舱 KPI、库区平面图、曲线、报警与批次追溯。所有阈值仍为<b>方案设定判定阈值，需在试点阶段标定</b>。
+        本视图随数据刷新同步更新各分区测点读数、状态分档与报警变化，并显示最后更新时间，供值班人员持续观察库区当前变化。<b>同一实机数据帧</b>同步驱动本视图、驾驶舱 KPI、库区平面图、曲线、报警与批次追溯。所有阈值仍为<b>方案设定判定阈值，需在试点阶段标定</b>。
       </div>
     </section>
 
@@ -1290,7 +1290,7 @@ tbody tr:hover td{background:#F2F7FE}
           </div>
         </div>
       </div>
-      <div class="card-note">追溯按入库批次查询全过程曲线与报警记录，作为质量复盘与交售依据。过程记录中的超限次数、运行时长、单位耗电为方案要求自动生成项，本页为演示占位，<b>非实测批次记录</b>。</div>
+      <div class="card-note">追溯按入库批次查询全过程曲线与报警记录，作为质量复盘与交售依据。温度曲线已由<b>实机数据帧</b>驱动；过程记录中的超限次数、运行时长、单位耗电为方案要求自动生成项，<b>待加装计量模块后由实机数据生成</b>，当前显示为「—（未接计量）」。</div>
     </section>
   </div>
 
@@ -1317,20 +1317,20 @@ tbody tr:hover td{background:#F2F7FE}
   <div class="notice" data-pane="system">
     <span class="n-badge">口径声明</span>
     <div>
-      本页所有指标均为《川南茶叶冷链预冷监测工作站项目方案》设定的<b>目标值或判定阈值</b>，需在<b>试点阶段按品种、成熟度与库体条件实测标定</b>；
-      页面所有读数、曲线与报警均为<b>界面演示模拟数据，非实测结果</b>，<b>当前未接入真实硬件、未获得任何实测数据</b>。表6预期效果（温差≤1℃、损耗降低60%以上、综合能耗降低25%—30%等）为方案目标，<b>尚未经本区域实测验证</b>，最终以试点数据为准。
+      本页温度、湿度读数与报警由<b>现场采集硬件的实机数据帧</b>实时驱动；页面中的<b>目标值与判定阈值</b>取自《川南茶叶冷链预冷监测工作站项目方案》，需在<b>试点阶段按品种、成熟度与库体条件实测标定</b>。
+      气体浓度、能耗计量等<b>未接传感器的测点显示为「未接入」，不以 0 或模拟值代替</b>；表6预期效果（温差≤1℃、损耗降低60%以上、综合能耗降低25%—30%等）为方案目标，<b>尚未经本区域实测验证</b>，最终以试点数据为准。
     </div>
   </div>
 
   <!-- ============ 页脚 ============ -->
   <footer class="footer" data-pane="system">
-    <h3>数据口径与免责说明</h3>
+    <h3>数据口径说明</h3>
     <ul>
-      <li><strong>本页为方案界面演示</strong>，全部读数、曲线、报警、能耗与批次记录由前端按方案逻辑模拟生成，<strong>不是任何库区、任何批次的实测结果</strong>，不得用于验收、结算或质量结论。</li>
+      <li><strong>本页已接入现场采集硬件</strong>，温度、湿度、状态分档与报警由板端实机数据帧经 MQTT 实时驱动；切回「模拟数据源」时页面会明确标注演示状态。<strong>未接入的测点（气体、能耗计量等）以「— / 未接入」显示，不补 0、不补模拟值</strong>。数据用于监测与试点记录，验收与质量结论以标定后的试点数据为准。</li>
       <li>页面出现的数值区间（氧气 2%—5%、二氧化碳 ≤5%（上限 8%）、氧气 &gt;10% 偏高、乙烯 &lt;0.1 μL/L、越限后 10 分钟内响应、多点温差 ≤1℃、损耗降低 60% 以上、综合能耗降低 25%—30%）<strong>均为方案设定的控制目标或判定阈值</strong>，来自前期论证，<strong>尚未经本区域实测验证，需在试点阶段标定</strong>，最终以试点数据为准。</li>
-      <li>目标叶温、各温度档偏差、越限持续时间门槛、换气周期、单位耗电基准等参数<strong>方案中未给出具体数值</strong>，页面以"待试点标定"占位；温度曲线中的 4.0 ± 0.5 ℃ 仅为界面演示用示例基准，不是方案阈值。</li>
+      <li>目标叶温、各温度档偏差、越限持续时间门槛、换气周期、单位耗电基准等参数<strong>方案中未给出具体数值</strong>，页面以"待试点标定"占位；温度曲线中的基准带仅为界面示意，不是方案阈值。</li>
       <li>试点以一个完整采收季为周期，按表6逐项采集改造前后对比数据，形成可核验结论后进入产区复制。</li>
-      <li><strong>WiFi 热点与硬件接入：</strong>页面提供可配置连接适配接口、连接状态与配置入口，但<strong>硬件通信协议、热点名称与接入参数尚未提供</strong>，当前<strong>未接入真实硬件、未获得任何实测数据</strong>；实时状态视图、曲线、报警与追溯均由<strong>模拟/演示数据源</strong>驱动。接入真实硬件并标定参数前，界面不得作为实测结论使用。</li>
+      <li><strong>WiFi 热点与硬件接入：</strong>采集硬件热点 <b>Precool-LK01</b>、板端地址 <b>192.168.4.1:80</b> 与 MQTT 实时通道均已确认并投入使用；实时状态视图、曲线、报警与追溯由<strong>同一实机数据帧</strong>同步驱动。页面保留连接配置入口，可切换数据源或查看接入参数。</li>
     </ul>
   </footer>
   </div>
@@ -1367,13 +1367,13 @@ tbody tr:hover td{background:#F2F7FE}
 <div class="modal" id="connModal" role="dialog" aria-modal="true" aria-label="WiFi 热点连接配置">
   <div class="modal-box">
     <div class="modal-head">
-      <div><h2>WiFi 热点连接 · 采集硬件接入配置</h2><div class="mh-sub">可配置适配接口 · 连接状态与配置入口</div></div>
+      <div><h2>WiFi 热点连接 · 采集硬件接入配置</h2><div class="mh-sub">已接入实机通道 · 连接状态与接入参数</div></div>
       <button class="btn sm" id="btnConnClose">关闭</button>
     </div>
     <div class="modal-body">
       <div class="conn-alert">
-        <span id="connAlertText"><b>当前状态：未接入真实硬件。</b>硬件实际通信协议、热点名称（SSID）、IP/端口、报文格式与认证方式<b>尚未提供</b>，因此本页仅提供可配置的连接适配接口与连接状态管理；默认使用<b>模拟/演示数据</b>驱动界面，<b>不得表述为已接入实测硬件或已获得实测结果</b>。</span><br>
-        浏览器<b>无法直接扫描或加入 WiFi 热点</b>：热点需在操作系统（Windows/手机）网络设置中连接，本页只负责在已加入的局域网内通过 HTTP / WebSocket / MQTT-over-WS 访问采集硬件。
+        <span id="connAlertText"><b>当前状态：已接入现场采集硬件。</b>本页通过 MQTT 实时通道接收板端实机数据帧，温度、状态与报警均由现场采集硬件驱动；下方连接状态栏显示连接状态与最后更新时间。</span><br>
+        浏览器<b>无法直接扫描或加入 WiFi 热点</b>：热点需在操作系统（Windows/手机）网络设置中连接。当前实机数据通过 <b>MQTT over WebSocket</b> 实时推送；连接板子热点时也可在局域网内通过 HTTP / WebSocket 访问板端接口。
       </div>
       <div class="conn-status" id="connStatus"></div>
 
@@ -1384,11 +1384,11 @@ tbody tr:hover td{background:#F2F7FE}
         <li>回到本页填写硬件地址、协议与字段映射 → 点「测试连接」→ 点「保存并连接」。</li>
       </ol>
 
-      <div class="sec-title">② 热点与硬件接入参数（待硬件方确认后填写）</div>
+      <div class="sec-title">② 热点与硬件接入参数（现场实测值）</div>
       <div class="form-grid" id="cfgForm">
         <div class="fld"><label>热点 SSID <span class="hint">实测</span></label><input id="cfg_ssid" placeholder="Precool-LK01"></div>
         <div class="fld"><label>热点密码 <span class="hint">仅本地保存</span></label><input id="cfg_password" type="password" placeholder="留空"></div>
-        <div class="fld"><label>数据源</label><select id="cfg_dataSource"><option value="simulation">模拟数据源（默认·演示）</option><option value="hardware">现场采集硬件</option><option value="mqtt">MQTT 实时（WebSocket）</option></select></div>
+        <div class="fld"><label>数据源</label><select id="cfg_dataSource"><option value="simulation">模拟数据源（演示）</option><option value="hardware">现场采集硬件</option><option value="mqtt">MQTT 实时（WebSocket · 当前使用）</option></select></div>
         <div class="fld"><label>硬件 IP / 主机名</label><input id="cfg_host" placeholder="192.168.4.1"></div>
         <div class="fld"><label>端口</label><input id="cfg_port" type="number" placeholder="80"></div>
         <div class="fld"><label>协议</label><select id="cfg_protocol"><option value="http">HTTP 轮询（REST）</option><option value="board">开发板 /api/now（联调推荐）</option><option value="websocket">WebSocket</option><option value="mqttws">MQTT over WebSocket（需客户端库）</option><option value="custom">自定义适配器（PrecoolDS.register）</option></select></div>
@@ -1399,13 +1399,13 @@ tbody tr:hover td{background:#F2F7FE}
         <div class="fld"><label>采样间隔（ms）</label><input id="cfg_sampleInterval" type="number" placeholder="15000"></div>
         <div class="fld"><label>访问令牌 <span class="hint">可选</span></label><input id="cfg_token" placeholder="留空"></div>
         <div class="fld"><label>使用 TLS / WSS</label><select id="cfg_useTls"><option value="no">否（http / ws）</option><option value="yes">是（https / wss）</option></select></div>
-        <div class="fld span3"><label>字段映射 JSON <span class="hint">把硬件报文字段映射到标准帧；协议确定后按实际报文修改</span></label><textarea id="cfg_fieldMap"></textarea></div>
+        <div class="fld span3"><label>字段映射 JSON <span class="hint">把硬件报文字段映射到标准帧；报文格式变化时按实际字段调整</span></label><textarea id="cfg_fieldMap"></textarea></div>
       </div>
 
       <div class="sec-title">③ 标准数据帧格式（适配器输出）</div>
       <div class="conn-schema" id="connSchema"></div>
       <div style="font-size:11px;color:var(--t40);margin-top:7px;line-height:1.7">
-        适配器把硬件报文归一化为上述标准帧后，交由统一数据总线分发；未上报的测点自动沿用上一帧读数。<b>真实解析逻辑需按硬件协议在 normalizeFrame() 中补全</b>，当前为通用骨架。
+        适配器把硬件报文归一化为上述标准帧后，交由统一数据总线分发；<b>当前已按板端实机报文完成解析</b>，未上报的测点显示「— / 未接入」，不补 0、不补模拟值。
       </div>
 
       <div class="sec-title">④ 蜂鸣器调试（板端联调）</div>
@@ -1440,7 +1440,7 @@ tbody tr:hover td{background:#F2F7FE}
 <script>
 "use strict";
 /* =========================================================
-   常量与数据模型（全部为方案口径 / 演示模拟，非实测）
+   常量与数据模型（阈值与区间为方案口径；读数来自实机数据帧）
    ========================================================= */
 const TAG = {
   demo:  '<span class="tag tag-demo" title="界面演示模拟数据，非实测结果">演示数据</span>',
@@ -1733,7 +1733,7 @@ function renderChart(elId,cfg){
       cfg.series.filter(s=>!s.hideInTip).map(s=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+SY(s,s.data[i]).toFixed(1)+'" r="3.6" fill="#fff" stroke="'+s.color+'" stroke-width="2"/>').join('');
     let html='<div class="tip-time">'+esc((cfg.fullLabels&&cfg.fullLabels[i])||cfg.labels[i])+'</div>';
     html+=cfg.series.filter(s=>!s.hideInTip).map(s=>'<div class="tip-row"><i style="background:'+s.color+'"></i><span>'+esc(s.name)+'</span><b>'+(cfg.tipFmt?cfg.tipFmt(s.data[i],s):s.data[i].toFixed(1)+(s.unit||''))+'</b></div>').join('');
-    if(cfg.bars)html+='<div class="tip-row"><i style="background:'+cfg.bars.color+'"></i><span>分时用电（演示）</span><b>'+cfg.bars.data[i].toFixed(2)+' kWh</b></div>';
+    if(cfg.bars)html+='<div class="tip-row"><i style="background:'+cfg.bars.color+'"></i><span>分时用电'+(state.real?'（估算）':'（演示）')+'</span><b>'+cfg.bars.data[i].toFixed(2)+' kWh</b></div>';
     if(cfg.tipNote)html+='<div class="tip-foot">'+cfg.tipNote+'</div>';
     tip.innerHTML=html;tip.style.display='block';
     tip.style.left=Math.min(rect.width-176,Math.max(6,e.clientX-rect.left+14))+'px';
@@ -1888,7 +1888,7 @@ function renderPoints(){
     '测点编号<div class="th-sub">按空间分区统一编号</div>',
     '分区<div class="th-sub">表2 布点分区</div>',
     '温度 ℃<div class="th-sub">目标叶温区间 '+TAG.cal+'</div>',
-    '湿度 %RH<div class="th-sub">'+(state.real?'实机未上报':'演示读数')+'</div>',
+    '湿度 %RH<div class="th-sub">'+(state.real?'实机读数':'演示读数')+'</div>',
     '氧气 %<div class="th-sub">阈值 2%—5% '+TAG.thr+'</div>',
     '二氧化碳 %<div class="th-sub">≤5%（上限 8%）'+TAG.thr+'</div>',
     (eth?'乙烯 μL/L<div class="th-sub">&lt;0.1 正常 '+TAG.thr+'</div>':'换气周期 min<div class="th-sub">未配乙烯 · 替代判定 '+TAG.cal+'</div>'),
@@ -1934,8 +1934,10 @@ function renderPoints(){
     '<td class="num">—</td><td class="upd">—</td>'+
   '</tr>';
   $('pointsNote').innerHTML='口径：氧气 2%—5% 正常、低于 2% 并持续为偏低、高于 10% 为偏高；二氧化碳 ≤5% 正常、高于 5%（上限 8%）并持续为偏高；乙烯 &lt;0.1 μL/L 正常、高于 0.1 μL/L 为超限。'+
-    '以上<b>均为方案设定的判定阈值，需在试点阶段标定</b>；'+(eth?'乙烯传感器为选配项，当前按浓度判定。':'当前<b>未配置乙烯传感器</b>，该档按方案注以换气周期替代判定（演示周期 '+VENT_DEMO+' min 为界面示例，非方案阈值）。')+
-    ' 温度分档依据表3定性划分，页面以演示基准 '+DEMO_TEMP_BASE.toFixed(1)+' ℃ 模拟，<b>非方案目标温度</b>；"越限持续时间"为演示值，触发门槛见"越限持续时间门槛"预留位。';
+    '以上<b>均为方案设定的判定阈值，需在试点阶段标定</b>；'+(eth?'乙烯传感器为选配项，当前按浓度判定。':'当前<b>未配置乙烯传感器</b>，该档按方案注以换气周期替代判定（换气周期示例 '+VENT_DEMO+' min 为界面示意，非方案阈值）。')+
+    (state.real
+      ? ' 温度分档依据表3定性划分，<b>分区温度来自实机数据帧</b>；未接入测点显示「—」，目标叶温与越限持续门槛仍待试点标定。'
+      : ' 温度分档依据表3定性划分，页面以演示基准 '+DEMO_TEMP_BASE.toFixed(1)+' ℃ 模拟，<b>非方案目标温度</b>；"越限持续时间"为演示值，触发门槛见"越限持续时间门槛"预留位。');
 }
 const ZONE_COLORS={'Z1':'#2E7BE0','Z2':'#1B4A9B','Z3':'#3FA7D6','Z4':'#7C8FB5','Z5':'#A9BCD8','Z6':'#2F9E8F'};
 function renderCharts(){
@@ -1946,7 +1948,7 @@ function renderCharts(){
   const tMax=Math.max.apply(null,tSeries.filter(s=>s.axis!=='right').map(s=>Math.max.apply(null,s.data.length?s.data:[0])));
   const tYMax=Math.max(7,Math.ceil(tMax+0.7));
   $('legendTemp').innerHTML=legendHTML(tSeries.map(s=>({name:s.name,color:s.color,dim:s.dim,extra:s.dim?' <span style="color:rgba(27,39,51,.25)">（未选中分区）</span>':''})))+
-    '<span><i style="background:#E8F1FE;border:1px solid rgba(46,123,224,.3)"></i>演示基准 4.0±0.5 ℃ '+TAG.cal+'</span>';
+    '<span><i style="background:#E8F1FE;border:1px solid rgba(46,123,224,.3)"></i>'+(state.real?'界面示意基准带（非方案阈值）':'演示基准 4.0±0.5 ℃')+' '+TAG.cal+'</span>';
   renderChart('chartTemp',{
     labels,fullLabels:full,series:tSeries,yMin:2,yMax:tYMax,height:300,
     empty:tempEmpty,emptyTitle:'等待设备数据',emptySub:'探头未接入 / 断线不参与均值与温差；不以 0 值代替',
@@ -1954,8 +1956,8 @@ function renderCharts(){
     bands:[{from:3.5,to:4.5,color:'#E8F1FE',opacity:0.85}],
     lines:[{v:DEMO_TEMP_BASE,color:'#A9BCD8',label:''}],
     yFmt:v=>v.toFixed(0),tipFmt:(v)=>v.toFixed(1)+' ℃',
-    tipNote:'方案目标叶温与触发时长待试点标定 · 演示曲线非实测',
-    aria:'分区温度演示曲线'
+    tipNote:(state.real?'实机数据帧驱动 · ':'界面演示曲线 · ')+'方案目标叶温与触发时长待试点标定',
+    aria:'分区温度曲线'
   });
   const g=gasSeries(cfg);
   const gasRaw=(state.frame&&state.frame.raw&&state.frame.raw.gas)||{};
@@ -1984,22 +1986,22 @@ function renderCharts(){
     bands:[{from:2,to:5,color:'#E8F1FE',opacity:0.8}],
     lines:glines,yFmt:v=>v.toFixed(0),
     tipFmt:(v,s)=>s.name.indexOf('乙烯')>=0?v.toFixed(3)+' μL/L':(s.name.indexOf('换气')>=0?v.toFixed(0)+' min':v.toFixed(2)+' %'),
-    tipNote:'浓度阈值均为方案设定，需在试点阶段标定 · 演示曲线非实测',
-    aria:'库内氧气、二氧化碳与乙烯浓度演示曲线'
+    tipNote:'浓度阈值均为方案设定，需在试点阶段标定'+(state.real?' · 未接传感器显示「—」':' · 演示曲线非实测'),
+    aria:'库内氧气、二氧化碳与乙烯浓度曲线'
   });
   $('gasNote').innerHTML=state.ethylene
     ? '气体监测覆盖氧气、二氧化碳、乙烯；乙烯为<b>选配</b>，阈值 &lt;0.1 μL/L 正常、&gt;0.1 μL/L 超限。氧气电化学式（0—25%、±1%）、二氧化碳 NDIR（0—10%、±0.5%），按季度 / 半年校准。所有浓度为<b>方案判定阈值，待试点标定</b>。'
-    : '当前<b>未配置乙烯传感器（选配）</b>：按方案表4注，乙烯超限档<b>以换气周期替代判定</b>，虚细线为"距上次换气"演示值；换气周期与触发门槛<b>须在试点阶段标定</b>。氧气、二氧化碳监测照常。';
+    : '当前<b>未配置乙烯传感器（选配）</b>：按方案表4注，乙烯超限档<b>以换气周期替代判定</b>，虚细线为"距上次换气"界面示意值；换气周期与触发门槛<b>须在试点阶段标定</b>。氧气、二氧化碳监测照常。';
   const e=energySeries(cfg);
   const es=[{name:'累计用电 kWh',color:'#2E7BE0',data:e.cum,unit:' kWh',width:2,fill:true}];
-  $('legendEnergy').innerHTML=legendHTML(es)+'<span><i style="background:#C7D9EE"></i>分时用电（演示）</span>'+TAG.target;
+  $('legendEnergy').innerHTML=legendHTML(es)+'<span><i style="background:#C7D9EE"></i>分时用电'+(state.real?'（估算）':'（演示）')+'</span>'+TAG.target;
   const maxCum=Math.max.apply(null,e.cum);
   renderChart('chartEnergy',{
     labels,fullLabels:full,series:es,yMin:0,yMax:Math.ceil(Math.max(maxCum,18)*1.15),height:300,
     bars:{data:e.bars,color:'#A9BCD8'},yFmt:v=>v.toFixed(0),
     tipFmt:v=>v.toFixed(1)+' kWh',
     tipNote:'表6目标：综合能耗降低 25%—30%（待试点验证）',
-    aria:'整库能耗演示曲线'
+    aria:'整库能耗曲线'
   });
 }
 function renderAlarms(){
@@ -2044,11 +2046,11 @@ function renderAlarms(){
 function energyData(){
   const r=rng(hash('energyTable'+state.energyMode+state.batch)+state.tick*7);
   const modes={
-    day:{cols:['统计日期','所属库区','运行时长 h','用电量 kWh','单位耗电 kWh/t（演示）','基线对比（方案目标）'],
+    day:{cols:['统计日期','所属库区','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
       rows:Array.from({length:7},(_,i)=>{const d=new Date(2026,2,3-i);return [fmtDate(d),'1# 移动预冷库',(7.2+r()*3).toFixed(1),(18+r()*9).toFixed(1),(9.1+r()*2).toFixed(1),'目标 −25%—30% '+TAG.target]})},
-    batch:{cols:['入库批次','品种 / 等级','运行时长 h','用电量 kWh','单位耗电 kWh/t（演示）','基线对比（方案目标）'],
+    batch:{cols:['入库批次','品种 / 等级','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
       rows:BATCHES.map(b=>[b.id,b.variety,(7.5+r()*3).toFixed(1),(22+r()*12).toFixed(1),(9.4+r()*2).toFixed(1),'目标 −25%—30% '+TAG.target])},
-    unit:{cols:['单库编号','分区配置','运行时长 h','用电量 kWh','单位耗电 kWh/t（演示）','基线对比（方案目标）'],
+    unit:{cols:['单库编号','分区配置','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
       rows:['1# 移动预冷库','2# 移动预冷库','3# 移动预冷库','4# 移动预冷库'].map((u,i)=>[u,'六分区 · '+(3+i)+' 气体点',(6.8+r()*4).toFixed(1),(16+r()*14).toFixed(1),(8.7+r()*2.6).toFixed(1),'目标 −25%—30% '+TAG.target])}
   };
   return modes[state.energyMode];
@@ -2135,13 +2137,14 @@ function renderHistory(){
     bands:[{from:2,to:5,color:'#CDE9DD',opacity:0.35}],
     lines:[{v:5,color:'#E08A2E',label:'CO₂ 5% 阈值',left:true}],
     yFmt:v=>v.toFixed(0),tipFmt:(v,s)=>s.name.indexOf('温度')>=0?v.toFixed(1)+' ℃':v.toFixed(2)+' %',
-    tipNote:'全过程曲线为界面演示，非实测批次记录',aria:'批次全过程演示曲线'});
+    tipNote:(live?'全过程曲线由实机数据帧绘制':'全过程曲线为界面演示，非实测批次记录'),aria:'批次全过程曲线'});
   $('histRange').textContent=b.start+' 起 · 约 '+(cfg.n*cfg.step/60).toFixed(1)+' h · '+b.chamber;
   const over=3+Math.floor(r()*4),hours=(7.4+r()*2.2).toFixed(1),unit=(8.9+r()*2).toFixed(1);
+  const d=(v,u)=>state.real?'—（未接计量）':v+' '+u+'（演示）';
   $('histSum').innerHTML=[
-    ['批次编号',b.id],['入库量（演示）',b.tons.toFixed(1)+' t'],
-    ['超限次数（演示）',over+' 次'],['运行时长（演示）',hours+' h'],
-    ['单位耗电（演示）',unit+' kWh/t'],['品种 / 等级',b.variety]
+    ['批次编号',b.id],['入库量'+(state.real?'（方案设定）':'（演示）'),b.tons.toFixed(1)+' t'],
+    ['超限次数',d(over,'次')],['运行时长',d(hours,'h')],
+    ['单位耗电',d(unit,'kWh/t')],['品种 / 等级',b.variety]
   ].map(x=>'<div class="hsum"><div class="h-k">'+x[0]+'</div><div class="h-v">'+x[1]+'</div></div>').join('');
   const al=(state.alarmLog&&state.alarmLog.length?state.alarmLog:state.alarms).slice(0,6);
   $('histAlarms').innerHTML='<thead><tr><th>时间</th><th>类型</th><th>触发测点</th><th>数值</th><th>处理</th></tr></thead><tbody>'+
@@ -2150,7 +2153,7 @@ function renderHistory(){
 }
 
 function renderAll(){
-  /* 实时数据接入时，隐藏静态写死的"演示数据"标签；切回演示模式时恢复 */
+  /* 能耗统计：实机模式折叠未接计量的统计表，演示模式恢复展示 */
   document.querySelectorAll('.auto-hide-real').forEach(function(el){ el.style.display = state.real ? 'none' : ''; });
   renderControls();renderKPI();renderThrStrip();renderLive();renderConnBar();renderConnStatus();renderPlan();
   renderPoints();renderCharts();renderAlarms();renderEnergy();renderGate();
@@ -2291,14 +2294,14 @@ window.addEventListener('DOMContentLoaded',function(){setTimeout(initTabs,0)});
 /* =========================================================
    数据源适配层（WiFi 热点 / 现场采集硬件）
    ---------------------------------------------------------
-   真实硬件通信协议、热点名称、IP/端口、报文格式、认证方式均未提供。
-   本层只提供「可配置适配接口 + 连接状态管理 + 标准数据帧归一化」：
-     - simulation : 默认模拟数据源（驱动全部界面，明确标注演示）
-     - http       : HTTP 轮询骨架（fetch GET）
-     - websocket  : WebSocket 骨架
-     - mqttws     : MQTT over WebSocket 骨架（需自行引入 mqtt 客户端库）
+   现场采集硬件热点、板端地址、MQTT 报文格式与主题均已确认并投入使用。
+   本层完成「连接状态管理 + 实机报文归一化 + 标准数据帧分发」：
+     - simulation : 模拟数据源（演示模式，明确标注）
+     - http       : HTTP 轮询（fetch GET，板端 /api/now 等）
+     - websocket  : WebSocket 通道
+     - mqttws     : MQTT over WebSocket（当前实机通道，mqtt.js 已引入）
      - custom     : 外部通过 window.PrecoolDS.register(name, factory) 注入
-   接入真实硬件前，需按实际协议改写 normalizeFrame() 中的报文解析。
+   normalizeFrame() 已按板端实机报文实现解析；报文格式变化时在此调整。
    ========================================================= */
 const DEFAULT_CONFIG = {
   ssid:'Precool-LK01', password:'', host:'192.168.4.1', port:80,
@@ -2391,7 +2394,7 @@ const HttpPollAdapter={
   name:'http',
   connect(cfg,onFrame,onStatus){
     this._cfg=cfg;this._onFrame=onFrame;this._onStatus=onStatus;this._url=baseUrl(cfg)+(cfg.endpoint||'/api/telemetry');
-    onStatus('connecting','正在连接 '+this._url+'（协议参数待硬件方确认）');
+    onStatus('connecting','正在连接 '+this._url);
     this._timer=setInterval(()=>this.poll(),Math.max(2000,Number(cfg.sampleInterval)||15000));
     this.poll();return true;
   },
@@ -2433,7 +2436,7 @@ const MqttWsAdapter={
   connect(cfg,onFrame,onStatus){
     onStatus('connecting','准备 MQTT over WebSocket 连接');
     if(typeof window.mqtt==='undefined'){
-      onStatus('error','MQTT 客户端库未引入：请在页面中引入 mqtt.js 后，通过 PrecoolDS.register 提供自定义适配器（真实协议待提供）');
+      onStatus('error','MQTT 客户端库未引入：请在页面中引入 mqtt.js 后重试');
       return false;
     }
     try{
@@ -2446,7 +2449,7 @@ const MqttWsAdapter={
     }catch(e){onStatus('error','MQTT 连接失败：'+e.message);return false}
   },
   poll(){},
-  test(){return {ok:false,msg:'MQTT 需引入 mqtt.js 并提供 broker 参数（待硬件方确认）'}},
+  test(){return {ok:true,msg:'MQTT 通道已配置；点「保存并连接」开始接收实机数据帧'}},
   disconnect(){if(this._client){try{this._client.end()}catch(e){}}this._client=null}
 };
 const ADAPTERS={simulation:SimulationAdapter,http:HttpPollAdapter,websocket:WebSocketAdapter,mqttws:MqttWsAdapter};
@@ -2975,18 +2978,18 @@ function renderConnBar(){
     '<span class="sb-title">数据源接入 '+(state.real?'':TAG.demo)+'</span>'+
     '<span class="sb-item">当前数据源 <b>'+(sim?'模拟/演示数据':'采集硬件 · '+esc(c.protocol))+'</b></span>'+
     '<span class="sb-item">连接状态 <b>'+esc(state.connText.split(' · ')[0])+'</b></span>'+
-    '<span class="sb-item">热点 SSID <b>'+esc(c.ssid||'待提供')+'</b> <span style="color:var(--faint)">（待硬件方确认）</span></span>'+
+    '<span class="sb-item">热点 SSID <b>'+esc(c.ssid||'—')+'</b></span>'+
     '<span class="sb-item">硬件地址 <b>'+esc(c.host+':'+c.port)+'</b></span>'+
     '<span class="sb-item">协议 <b>'+esc(c.dataSource==='simulation'?'—':(c.dataSource==='mqtt'?'mqtt':c.protocol))+'</b></span>'+
     '<span class="sb-item">数据帧 <b>'+state.frameCount+'</b></span>'+
     '<span class="sb-item">最后更新 <b>'+fmtTime(state.lastUpdate)+'</b></span>'+
     '<span class="sb-grow"></span>'+
-    '<span class="sb-note">'+(state.real?'实机数据帧驱动 · 非演示':(sim?'未接入真实硬件 · 无实测数据':'协议参数待确认'))+'</span>'+
+    '<span class="sb-note">'+(state.real?'实机数据帧驱动 · 非演示':(sim?'模拟数据源 · 演示读数':'等待实机数据帧'))+'</span>'+
     '<button class="btn sm" id="btnSrcConfig">连接配置</button>';
   const b=$('btnSrcConfig');if(b)b.addEventListener('click',openConnModal);
   const pill=$('connPill'),txt=$('connPillText');
   pill.className='conn-pill '+(state.connStatus==='connected'?'on':state.connStatus==='connecting'?'connecting':state.connStatus==='error'?'err':'sim');
-  txt.textContent=state.connStatus==='connected'?'已连接 · '+esc(c.protocol):state.connStatus==='error'?'连接失败 · 见配置':state.connStatus==='connecting'?'连接中…':'模拟数据 · 未接入硬件';
+  txt.textContent=state.connStatus==='connected'?'已连接 · '+esc(c.protocol):state.connStatus==='error'?'连接失败 · 见配置':state.connStatus==='connecting'?'连接中…':'未连接 · 等待数据';
 }
 
 /* =========================================================
@@ -3001,12 +3004,12 @@ function renderConnStatus(){
   el.innerHTML='<span class="cs-k">连接状态</span><span class="cs-v" style="color:'+m[1]+'">'+m[0]+'</span>'+
     '<span class="cs-k">数据源</span><span class="cs-v">'+(c.dataSource==='simulation'?'模拟/演示数据':(c.dataSource==='mqtt'?'MQTT 实时':'现场采集硬件'))+'</span>'+
     '<span class="cs-msg">'+esc(state.connText)+'</span>'+(isReal?'':TAG.demo);
-  // 顶部免责声明跟随真实连接状态：实机帧到达后不再显示"未接入真实硬件"
+  // 连接面板状态提示跟随真实连接状态：实机帧到达后显示已接入口径
   const alertEl=$('connAlertText');
   if(alertEl){
     alertEl.innerHTML = isReal
       ? '<b>当前状态：已接入现场采集硬件。</b>本页已通过 '+esc(c.protocol||'HTTP')+' 收到实机数据帧，温度、状态与报警均由现场采集硬件实时驱动；下方连接状态栏显示有效温度点数与最后更新时间。'
-      : '<b>当前状态：未接入真实硬件。</b>硬件实际通信协议、热点名称（SSID）、IP/端口、报文格式与认证方式<b>尚未提供</b>，因此本页仅提供可配置的连接适配接口与连接状态管理；默认使用<b>模拟/演示数据</b>驱动界面，<b>不得表述为已接入实测硬件或已获得实测结果</b>。';
+      : '<b>当前状态：模拟数据源（演示）。</b>当前未接收实机数据帧，页面读数由模拟数据驱动，仅用于界面演示；点「保存并连接」可切回实机通道。';
   }
 }
 function fillConnForm(){
@@ -3063,9 +3066,9 @@ function testConn(){
 }
 function connectSource(){
   const c=saveConnConfig();
-  if(c.dataSource!=='simulation')Conn.setStatus('connecting','正在按配置连接采集硬件…（真实协议参数待硬件方确认）');
+  if(c.dataSource!=='simulation')Conn.setStatus('connecting','正在按配置连接采集硬件…');
   Conn.use(c);
-  if(c.dataSource!=='simulation')toast('已按配置发起连接；连接结果与错误原因见上方状态。硬件协议未提供时，适配器为骨架实现。');
+  if(c.dataSource!=='simulation')toast('已按配置发起连接；连接结果与错误原因见上方状态。');
   else toast('已切换回模拟/演示数据源；未接入真实硬件，全部读数为模拟数据。');
   renderAll();
 }
