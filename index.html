@@ -371,7 +371,7 @@ tbody tr.dim{opacity:.5}
 
 /* ================= 辅助带：能耗统计 / 历史追溯 ================= */
 .aux{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
-.energy-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.energy-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .esum{border:1px solid var(--line);border-radius:8px;background:var(--white);padding:9px 11px}
 .esum .e-k{font-size:11px;color:var(--t40)}
 .esum .e-v{font-family:var(--mono);font-size:17px;font-weight:700;margin-top:2px}
@@ -1653,11 +1653,21 @@ function gasSeries(cfg){
   });
   return {o2,co2,c2h4,vent};
 }
+function fmtWh(wh){
+  if(wh===null||wh===undefined||isNaN(Number(wh)))return '—';
+  const v=Number(wh),a=Math.abs(v);
+  if(a>=1000)return v.toFixed(0);
+  if(a>=100)return v.toFixed(1);
+  if(a>=1)return v.toFixed(2);
+  if(a>=0.001)return v.toFixed(3);
+  return v.toFixed(4);
+}
 function energySeries(cfg){
   const arr=frameSlice(cfg);
   const base=arr.length&&arr[0].energy?arr[0].energy.cumulative:0;
-  const bars=arr.map(f=>f.energy?+Number(f.energy.delta||0).toFixed(2):0);
-  const cum=arr.map(f=>f.energy?+Number(f.energy.cumulative-base).toFixed(1):0);
+  // 数据帧里的能耗单位是 kWh，界面统一换算成 Wh 显示
+  const bars=arr.map(f=>f.energy?+(Number(f.energy.delta||0)*1000).toFixed(2):0);
+  const cum=arr.map(f=>f.energy?+((Number(f.energy.cumulative)-Number(base))*1000).toFixed(2):0);
   return {bars,cum};
 }
 
@@ -1733,7 +1743,7 @@ function renderChart(elId,cfg){
       cfg.series.filter(s=>!s.hideInTip).map(s=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+SY(s,s.data[i]).toFixed(1)+'" r="3.6" fill="#fff" stroke="'+s.color+'" stroke-width="2"/>').join('');
     let html='<div class="tip-time">'+esc((cfg.fullLabels&&cfg.fullLabels[i])||cfg.labels[i])+'</div>';
     html+=cfg.series.filter(s=>!s.hideInTip).map(s=>'<div class="tip-row"><i style="background:'+s.color+'"></i><span>'+esc(s.name)+'</span><b>'+(cfg.tipFmt?cfg.tipFmt(s.data[i],s):s.data[i].toFixed(1)+(s.unit||''))+'</b></div>').join('');
-    if(cfg.bars)html+='<div class="tip-row"><i style="background:'+cfg.bars.color+'"></i><span>分时用电'+(state.real?'（估算）':'（演示）')+'</span><b>'+cfg.bars.data[i].toFixed(2)+' kWh</b></div>';
+    if(cfg.bars)html+='<div class="tip-row"><i style="background:'+cfg.bars.color+'"></i><span>分时用电'+(state.real?'（估算）':'（演示）')+'</span><b>'+fmtWh(cfg.bars.data[i])+' Wh</b></div>';
     if(cfg.tipNote)html+='<div class="tip-foot">'+cfg.tipNote+'</div>';
     tip.innerHTML=html;tip.style.display='block';
     tip.style.left=Math.min(rect.width-176,Math.max(6,e.clientX-rect.left+14))+'px';
@@ -1775,8 +1785,8 @@ function renderKPI(){
   $('kpiBatchSub').innerHTML=esc(b.name)+' · '+b.tons.toFixed(1)+' t '+(state.real?TAG.thr:TAG.demo);
   const enRaw=(state.frame&&state.frame.energy)?state.frame.energy.cumulative:null;
   const en=(enRaw===null||enRaw===undefined||isNaN(Number(enRaw)))?null:Number(enRaw);
-  $('kpiEnergy').innerHTML=en===null?'<span style="color:var(--t40)">—</span><span class="u"> 未接入</span>':en.toFixed(1)+'<span class="u"> kWh</span>';
-  $('kpiEnergySub').innerHTML=en===null?'能耗计量未接入 · 不以 0 值代替 '+TAG.cal:'批次累计'+(state.real?'（实机）':'（演示）')+' · 目标节能 25%—30% '+TAG.target;
+  $('kpiEnergy').innerHTML=en===null?'<span style="color:var(--t40)">—</span><span class="u"> 未接入</span>':fmtWh(en*1000)+'<span class="u"> Wh</span>';
+  $('kpiEnergySub').innerHTML=en===null?'能耗计量未接入 · 不以 0 值代替 '+TAG.cal:'批次累计 · 按 Wh 显示'+(state.real?'（实机 INA219）':'（演示）')+' · 目标节能 25%—30% '+TAG.target;
   $('kpiAlarms').textContent=String(active);
   const ac=$('kpiAlarmsCard'); if(ac)ac.classList.toggle('is-alarm',active>0);
   $('kpiAlarmsSub').innerHTML='未处理 <b>'+pending+'</b> · 共 '+state.alarms.length+' 条 '+(state.real?TAG.thr:TAG.demo);
@@ -1993,13 +2003,13 @@ function renderCharts(){
     ? '气体监测覆盖氧气、二氧化碳、乙烯；乙烯为<b>选配</b>，阈值 &lt;0.1 μL/L 正常、&gt;0.1 μL/L 超限。氧气电化学式（0—25%、±1%）、二氧化碳 NDIR（0—10%、±0.5%），按季度 / 半年校准。所有浓度为<b>方案判定阈值，待试点标定</b>。'
     : '当前<b>未配置乙烯传感器（选配）</b>：按方案表4注，乙烯超限档<b>以换气周期替代判定</b>，虚细线为"距上次换气"界面示意值；换气周期与触发门槛<b>须在试点阶段标定</b>。氧气、二氧化碳监测照常。';
   const e=energySeries(cfg);
-  const es=[{name:'累计用电 kWh',color:'#2E7BE0',data:e.cum,unit:' kWh',width:2,fill:true}];
+  const es=[{name:'累计用电 Wh',color:'#2E7BE0',data:e.cum,unit:' Wh',width:2,fill:true}];
   $('legendEnergy').innerHTML=legendHTML(es)+'<span><i style="background:#C7D9EE"></i>分时用电'+(state.real?'（估算）':'（演示）')+'</span>'+TAG.target;
   const maxCum=Math.max.apply(null,e.cum);
   renderChart('chartEnergy',{
-    labels,fullLabels:full,series:es,yMin:0,yMax:Math.ceil(Math.max(maxCum,18)*1.15),height:300,
-    bars:{data:e.bars,color:'#A9BCD8'},yFmt:v=>v.toFixed(0),
-    tipFmt:v=>v.toFixed(1)+' kWh',
+    labels,fullLabels:full,series:es,yMin:0,yMax:Math.ceil(Math.max(maxCum,1)*1.15*100)/100,height:300,
+    bars:{data:e.bars,color:'#A9BCD8'},yFmt:v=>v<10?v.toFixed(1):v.toFixed(0),
+    tipFmt:v=>fmtWh(v)+' Wh',
     tipNote:'表6目标：综合能耗降低 25%—30%（待试点验证）',
     aria:'整库能耗曲线'
   });
@@ -2058,19 +2068,23 @@ function energyData(){
 function renderEnergy(){
   const seg=$('energySeg'),tbl=$('energyTbl'),tags=$('energyTags'),note=$('energyNote');
   if(state.real){
-    const e=(state.frame&&state.frame.raw&&state.frame.raw.energy)||{};
-    const kw=(e.power_kw==null||isNaN(e.power_kw))?'—':Number(e.power_kw).toFixed(2);
+    const raw=(state.frame&&state.frame.raw)||{};
+    const e=raw.energy||{};
+    const ina=raw.ina||{};
+    const wNow=(ina.ok&&ina.w!=null)?Number(ina.w):(e.power_kw!=null&&!isNaN(e.power_kw)?Number(e.power_kw)*1000:null);
+    const whCum=(ina.ok&&ina.wh!=null)?Number(ina.wh):(e.cumulative!=null&&!isNaN(e.cumulative)?Number(e.cumulative)*1000:null);
     const comp=e.compressor==='on'?'运行中':(e.compressor==='off'?'已停机':(e.compressor||'—'));
     const duty=(e.duty==null||isNaN(e.duty))?'—':String(e.duty);
     $('energySum').innerHTML=[
-      ['当前功率',kw,'kW · 板端实时'],
+      ['当前功率',wNow==null?'—':wNow.toFixed(2)+' W','W · INA219 实测'],
+      ['累计电量',whCum==null?'—':fmtWh(whCum)+' Wh','Wh · INA219 实测累计'],
       ['压缩机',comp,'板端实时'],
       ['运行占空比',duty,'% · 板端实时']
     ].map(x=>'<div class="esum"><div class="e-k">'+x[0]+'</div><div class="e-v">'+x[1]+'</div><div class="e-u">'+x[2]+'</div></div>').join('');
     if(seg)seg.style.display='none';
     if(tbl)tbl.style.display='none';
     if(tags)tags.querySelector('.tag-demo')?tags.querySelector('.tag-demo').style.display='none':0;
-    if(note)note.innerHTML='当前为<b>现场采集硬件</b>：以上功率、压缩机状态、占空比来自板端 <span class="mono">/api/now</span> 的实时上报。板端<b>未提供累计电量与历史汇总</b>，故按日 / 按批次 / 按单库统计表已折叠，待加装计量模块并上报累计值后恢复。';
+    if(note)note.innerHTML='当前为<b>现场采集硬件</b>：功率、压缩机状态、占空比与累计电量来自板端 <span class="mono">INA219</span> 实测经 MQTT 实时上报，电量按 <b>Wh</b> 显示累计值。板端未提供按日 / 按批次 / 按单库的历史汇总，统计表已折叠。';
     return;
   }
   if(seg)seg.style.display='';
