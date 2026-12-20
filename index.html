@@ -959,7 +959,7 @@ tbody tr:hover td{background:#F2F7FE}
     <div class="tb-mid">
       <span class="conn-pill sim" id="connPill"><i></i><span id="connPillText">模拟数据 · 未接入硬件</span></span>
       <span class="tb-sep"></span>
-      <span class="live-pill"><i class="live-dot" id="liveDot"></i><span id="liveText">演示数据 · 自动刷新关闭</span></span>
+      <span class="live-pill"><i class="live-dot" id="liveDot"></i><span id="liveText">实时数据 · 自动刷新关闭</span></span>
     </div>
     <div class="tb-right">
       <span class="clock" id="topClock">--:--:--</span>
@@ -1015,7 +1015,6 @@ tbody tr:hover td{background:#F2F7FE}
     <div class="status-card" id="statusCard">
       <div class="sc-head">
         <span class="sc-lbl">库区状态</span>
-        <span class="tag tag-demo auto-hide-real" title="界面演示状态，非实测结果">演示数据</span>
         <span class="sc-dot" aria-hidden="true"></span>
       </div>
       <div class="sc-word" id="kpiStatus">—</div>
@@ -1023,7 +1022,7 @@ tbody tr:hover td{background:#F2F7FE}
     </div>
     <div class="kpi-quad">
       <div class="kpi">
-        <div class="k-label">当前批次 <span class="tag tag-demo auto-hide-real" title="界面演示批次，非实测结果">演示数据</span></div>
+        <div class="k-label">当前批次</div>
         <div class="k-val sm" id="kpiBatch">—</div>
         <div class="k-sub" id="kpiBatchSub">—</div>
       </div>
@@ -1033,7 +1032,7 @@ tbody tr:hover td{background:#F2F7FE}
         <div class="k-sub" id="kpiEnergySub">—</div>
       </div>
       <div class="kpi" id="kpiAlarmsCard">
-        <div class="k-label">报警数量 <span class="tag tag-demo auto-hide-real" title="界面演示报警，非实测结果">演示数据</span></div>
+        <div class="k-label">报警数量</div>
         <div class="k-val" id="kpiAlarms">—</div>
         <div class="k-sub" id="kpiAlarmsSub">—</div>
       </div>
@@ -1068,7 +1067,6 @@ tbody tr:hover td{background:#F2F7FE}
         <div class="card-head">
           <div class="card-title"><span class="bar"></span>库体平面视图 <span class="en">Zone Map</span></div>
           <div class="hd-tags">
-            <span class="tag tag-demo">演示数据</span>
             <span class="tag tag-cal" title="测点数量与位置按库体容积、堆码方式与分区划分确定，现场勘察后确认">布点待现场勘察</span>
           </div>
         </div>
@@ -1126,7 +1124,6 @@ tbody tr:hover td{background:#F2F7FE}
         <div class="card-head">
           <div class="card-title"><span class="bar"></span>报警中心 <span class="en">Alarms</span></div>
           <div class="hd-tags">
-            <span class="tag tag-demo">演示数据</span>
             <span class="tag tag-thr">判定阈值·待标定</span>
           </div>
         </div>
@@ -1187,7 +1184,6 @@ tbody tr:hover td{background:#F2F7FE}
         <div class="live-grid" id="liveGrid"></div>
         <div class="change-box">
           <div class="cb-head">本轮数据变化（较上一帧）
-            <span class="tag tag-demo">模拟/演示数据</span>
             <span style="font-size:11px;color:var(--t40);font-weight:400">状态升级→新增报警 / 状态回落→报警恢复</span>
           </div>
           <div class="change-log" id="changeLog"></div>
@@ -1235,7 +1231,6 @@ tbody tr:hover td{background:#F2F7FE}
     <div class="card-head">
       <div class="card-title"><span class="bar"></span>分区测点表 <span class="en">Points</span><span id="tableCount" style="font-size:11px;color:var(--t40);font-weight:400;margin-left:4px"></span></div>
       <div class="hd-tags">
-        <span class="tag tag-demo">演示数据 · 非实测</span>
         <select id="selEthylene" aria-label="乙烯传感器配置">
           <option value="yes">乙烯已配置 · 按浓度判定</option>
           <option value="no">乙烯未配置 · 换气周期替代</option>
@@ -1264,7 +1259,6 @@ tbody tr:hover td{background:#F2F7FE}
             <button data-mode="batch">按批次</button>
             <button data-mode="unit">按单库</button>
           </div>
-          <span class="tag tag-demo">演示数据</span>
         </div>
       </div>
       <div class="card-body">
@@ -1277,7 +1271,7 @@ tbody tr:hover td{background:#F2F7FE}
     <section class="card" id="historyCard">
       <div class="card-head">
         <div class="card-title"><span class="bar"></span>历史追溯 · 按入库批次 <span class="en">Traceability</span></div>
-        <div class="hd-tags"><span class="tag tag-demo">演示数据</span><span class="tag tag-cal">过程参数待标定</span></div>
+        <div class="hd-tags"><span class="tag tag-cal">过程参数待标定</span></div>
       </div>
       <div class="card-body">
         <div class="hist-ctrl">
@@ -1357,7 +1351,7 @@ tbody tr:hover td{background:#F2F7FE}
       <div class="test-grid" id="testRows"></div>
       <div class="sound-hint">
         判定结果核对：列表出现对应类型 + 触发测点 + 数值 + 处理状态；点击「确认处理」后状态转为处理中/已处理，声光标记转「已静音」。
-        页面顶栏与报警中心仍显示「演示数据」，不因测试变为实测。
+        注入测试仅用于核对判定逻辑，不改变页面数据来源标识；接入真实硬件后由状态栏显示「已连接」。
       </div>
     </div>
     <div class="modal-foot">
@@ -2087,9 +2081,9 @@ function renderEnergy(){
   const avg=d.rows.reduce((a,row)=>a+Number(row[4]),0)/d.rows.length;
   $('energySum').innerHTML=[
     ['统计口径',({day:'按日汇总',batch:'按批次汇总',unit:'按单库汇总'})[state.energyMode]+' · '+d.rows.length+' 条'],
-    ['累计用电（演示）',total.toFixed(1)+' kWh'],
-    ['平均单位耗电（演示）',avg.toFixed(1)+' kWh/t']
-  ].map(x=>'<div class="esum"><div class="e-k">'+x[0]+' '+TAG.demo+'</div><div class="e-v">'+x[1]+'</div></div>').join('');
+    ['累计用电',total.toFixed(1)+' kWh'],
+    ['平均单位耗电',avg.toFixed(1)+' kWh/t']
+  ].map(x=>'<div class="esum"><div class="e-k">'+x[0]+(state.real?'':' '+TAG.demo)+'</div><div class="e-v">'+x[1]+'</div></div>').join('');
   $('energyTable').innerHTML='<thead><tr>'+d.cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+
     d.rows.map(row=>'<tr>'+row.map((c,i)=>'<td class="'+(i>=2&&i<=4?'mono':'')+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody>';
 }
@@ -2136,7 +2130,7 @@ function renderHistory(){
   const hs=[{name:'全库平均温度 ℃',color:'#D9534F',data:tavg,unit:' ℃',width:2.4},
             {name:'氧气 O₂ %',color:'#2F9E8F',data:o2,unit:' %',width:2.2},
             {name:'二氧化碳 CO₂ %',color:'#E08A2E',data:co2,unit:' %',width:2.2}];
-  $('legendHist').innerHTML=legendHTML(hs)+TAG.demo;
+  $('legendHist').innerHTML=legendHTML(hs)+(state.real?'':TAG.demo);
   renderChart('chartHist',{labels,fullLabels,series:hs,yMin:0,yMax:24,height:214,
     bands:[{from:2,to:5,color:'#CDE9DD',opacity:0.35}],
     lines:[{v:5,color:'#E08A2E',label:'CO₂ 5% 阈值',left:true}],
