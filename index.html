@@ -1002,8 +1002,8 @@ tbody tr:hover td{background:#F2F7FE}
       </div>
       <div style="flex:0 1 260px;font-size:12.5px;line-height:1.8;color:var(--t60)">
         <div><b>传感器</b>：OV2640（板载）</div>
-        <div><b>分辨率</b>：VGA 640×480 · JPEG</div>
-        <div><b>采样</b>：板载约 1.5 秒 / 公网约 4 秒一帧</div>
+        <div><b>分辨率</b>：QVGA 320×240 · JPEG</div>
+        <div><b>采样</b>：板载 / 公网均约 1.5 秒一帧</div>
         <div><b>入口</b>：板载 <code>/api/cam.jpg</code>；公网 <code>MQTT …/cam</code></div>
         <div class="card-note" style="margin-top:8px">板载页同源直连；公网页通过 MQTT 中继接收板子发布的 JPEG 快照（需板子连上外网并发布 /cam）。</div>
       </div>
@@ -2200,7 +2200,7 @@ function refreshCam(){
   var img=document.getElementById('camImg'); if(!img) return;
   if(CAM.mode==='mqtt'){
     var meta0=document.getElementById('camMeta');
-    if(meta0) meta0.textContent='公网模式：摄像头画面通过 MQTT 同步（约 4 秒一帧）';
+    if(meta0) meta0.textContent='公网模式：摄像头画面通过 MQTT 同步（约 1.5 秒一帧）';
     return;
   }
   CAM.busy=true;
@@ -2243,8 +2243,8 @@ function camMqttStart(){
           img.src=u; img.style.display='block';
           CAM.objUrl=u;
         }
-        if(st) st.textContent='在线 · OV2640 · VGA';
-        if(meta) meta.textContent='公网模式：MQTT 实时快照 · '+topic+' · 约 4 秒一帧';
+        if(st) st.textContent='在线 · OV2640 · QVGA';
+        if(meta) meta.textContent='公网模式：MQTT 实时快照 · '+topic+' · 约 1.5 秒一帧';
         CAM.busy=false;
       }catch(e){}
     });
@@ -2267,7 +2267,7 @@ function initCam(){
     fetch('/api/cam',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
       if(j && j.ok){
         CAM.mode='http';
-        if(st) st.textContent='在线 · OV2640 · VGA';
+        if(st) st.textContent='在线 · OV2640 · QVGA';
         if(meta) meta.textContent='快照接口：/api/cam.jpg · 摄像头已就绪，每 1.5 秒自动刷新';
         refreshCam();
       } else { camMqttStart(); }
