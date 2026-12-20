@@ -3016,7 +3016,7 @@ function renderVoc(){
       (has?Number(val).toFixed(0)+'<span class="u"> '+u+'</span>':miss)+
       '</div><div class="e-u">'+sub+'</div></div>';
   };
-  const th=ok&&v.t!=null&&v.h!=null?(Number(v.t).toFixed(1)+' ℃ / '+Number(v.h).toFixed(0)+' %RH'):null;
+  const th=ok&&v.t!=null&&v.h!=null?(Number(v.t).toFixed(1)+'℃ / '+Number(v.h).toFixed(0)+'%'):null;
   const cellTH='<div class="esum"><div class="e-k">模块温湿度</div><div class="e-v">'+
     (th?th:miss)+'</div><div class="e-u">板载温湿度（含自热，仅参考）</div></div>';
   grid.innerHTML=
