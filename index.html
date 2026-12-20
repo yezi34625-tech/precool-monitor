@@ -3016,7 +3016,7 @@ function fillConnForm(){
   const c=Object.assign({},DEFAULT_CONFIG,Conn.cfg||{});
   const set=(id,v)=>{const el=$(id);if(el)el.value=v===undefined||v===null?'':v};
   set('cfg_ssid',c.ssid);set('cfg_password',c.password);set('cfg_dataSource',c.dataSource);
-  set('cfg_host',c.host);set('cfg_port',c.port);set('cfg_protocol',c.protocol);set('cfg_mqttBroker',c.mqttBroker||DEFAULT_CONFIG.mqttBroker);
+  set('cfg_host',c.host);set('cfg_port',c.port);set('cfg_protocol',['http','board','websocket','mqttws','custom'].indexOf(c.protocol)>=0?c.protocol:'board');set('cfg_mqttBroker',c.mqttBroker||DEFAULT_CONFIG.mqttBroker);
   set('cfg_endpoint',c.endpoint);set('cfg_wsPath',c.wsPath);set('cfg_mqttTopic',c.mqttTopic);
   set('cfg_sampleInterval',c.sampleInterval);set('cfg_token',c.token);
   set('cfg_useTls',c.useTls?'yes':'no');
@@ -3030,7 +3030,7 @@ function readConnForm(){
   try{const o=JSON.parse(v('cfg_fieldMap'));if(o&&typeof o==='object')fm=o}catch(e){}
   return {
     ssid:v('cfg_ssid'),password:v('cfg_password'),dataSource:v('cfg_dataSource'),
-    host:v('cfg_host'),port:Number(v('cfg_port'))||80,protocol:v('cfg_protocol'),mqttBroker:v('cfg_mqttBroker')||DEFAULT_CONFIG.mqttBroker,
+    host:v('cfg_host'),port:Number(v('cfg_port'))||80,protocol:v('cfg_protocol')||'board',mqttBroker:v('cfg_mqttBroker')||DEFAULT_CONFIG.mqttBroker,
     endpoint:v('cfg_endpoint'),wsPath:v('cfg_wsPath'),mqttTopic:v('cfg_mqttTopic'),
     sampleInterval:Number(v('cfg_sampleInterval'))||15000,token:v('cfg_token'),
     useTls:v('cfg_useTls')==='yes',fieldMap:fm
@@ -3130,6 +3130,7 @@ function bindEvents(){
   $('btnConnReset').addEventListener('click',resetConnConfig);
   $('btnConnImport').addEventListener('click',()=>$('cfgImportFile').click());
   $('cfgImportFile').addEventListener('change',e=>{if(e.target.files&&e.target.files[0])importConnConfig(e.target.files[0]);e.target.value=''});
+  const dsSel=$('cfg_dataSource');if(dsSel)dsSel.addEventListener('change',()=>{const p=$('cfg_protocol');if(p&&p.value==='')p.value='board'});
   const on=(id,fn)=>{const el=$(id);if(el)el.addEventListener('click',fn)};
   on('btnSound',()=>{Sound.toggle();renderSoundState()});
   on('btnSoundTest',()=>Sound.test());
