@@ -1166,6 +1166,18 @@ tbody tr:hover td{background:#F2F7FE}
   <!-- ============ 第 5 段 · 环境与测点段 ============ -->
   <div class="env pane-flex">
 
+    <!-- 室内空气质量 · 21VOC 模块 -->
+    <section class="card" id="vocCard" data-pane="overview">
+      <div class="card-head">
+        <div class="card-title"><span class="bar"></span>室内空气质量 <span class="en">VOC · 21VOC</span></div>
+        <div class="hd-tags"><span class="tag tag-cal" id="vocState">等待数据</span></div>
+      </div>
+      <div class="card-body">
+        <div class="energy-sum" id="vocGrid"></div>
+      </div>
+      <div class="card-note" id="vocNote"></div>
+    </section>
+
     <!-- 库区实时状态 -->
     <section class="card live-card" id="liveCard" data-pane="overview">
       <div class="card-head">
@@ -2169,7 +2181,7 @@ function renderHistory(){
 function renderAll(){
   /* 能耗统计：实机模式折叠未接计量的统计表，演示模式恢复展示 */
   document.querySelectorAll('.auto-hide-real').forEach(function(el){ el.style.display = state.real ? 'none' : ''; });
-  renderControls();renderKPI();renderThrStrip();renderLive();renderConnBar();renderConnStatus();renderPlan();
+  renderControls();renderKPI();renderThrStrip();renderLive();renderVoc();renderConnBar();renderConnStatus();renderPlan();
   renderPoints();renderCharts();renderAlarms();renderEnergy();renderGate();
   renderStatusLegend();renderHistory();
   if(window.Precool3D) window.Precool3D.update(window.__zoneColors||{});
@@ -2984,6 +2996,36 @@ function renderLive(){
   ch.cleared.slice(0,6).forEach(c=>items.push('<span class="chg clear">恢复 '+esc(c.id)+' '+esc(c.from)+' → '+esc(c.to)+'</span>'));
   ch.changed.filter(c=>!ch.new.includes(c)&&!ch.cleared.includes(c)).slice(0,6).forEach(c=>items.push('<span class="chg shift">读数变化 '+esc(c.id)+' '+(c.d>0?'+':'')+c.d.toFixed(1)+'℃</span>'));
   $('changeLog').innerHTML=items.length?items.join(''):'<span class="chg">本轮无显著变化（阈值内波动）</span>';
+}
+/* =========================================================
+   室内空气质量 · 21VOC 模块（UART，板端 GPIO39/40）
+   ========================================================= */
+function renderVoc(){
+  const grid=$('vocGrid'),st=$('vocState');
+  if(!grid)return;
+  const v=(state.frame&&state.frame.raw&&state.frame.raw.voc)||null;
+  const ok=!!(state.real&&v&&v.ok!==false&&v.voc!=null);
+  if(st){
+    st.textContent=ok?'21VOC · 实时数据':(state.real?'21VOC · 未接入':'模拟/演示数据');
+    st.className='tag '+(ok?'tag-target':'tag-cal');
+  }
+  const miss='<span style="color:var(--t40)">—</span><span class="u"> '+(state.real?'未接入':'演示')+'</span>';
+  const cell=(k,val,u,sub)=>{
+    const has=ok&&val!==null&&val!==undefined&&!isNaN(val);
+    return '<div class="esum"><div class="e-k">'+k+'</div><div class="e-v">'+
+      (has?Number(val).toFixed(0)+'<span class="u"> '+u+'</span>':miss)+
+      '</div><div class="e-u">'+sub+'</div></div>';
+  };
+  const th=ok&&v.t!=null&&v.h!=null?(Number(v.t).toFixed(1)+' ℃ / '+Number(v.h).toFixed(0)+' %RH'):null;
+  const cellTH='<div class="esum"><div class="e-k">模块温湿度</div><div class="e-v">'+
+    (th?th:miss)+'</div><div class="e-u">板载温湿度（含自热，仅参考）</div></div>';
+  grid.innerHTML=
+    cell('VOC（TVOC）',ok?v.voc:null,'μg/m³','单位 μg/m³ · 模块实测')+
+    cell('甲醛 HCHO',ok?v.hcho:null,'μg/m³','单位 μg/m³ · 模块实测')+
+    cell('eCO₂',ok?v.eco2:null,'ppm','模块估算值（非 NDIR）')+
+    cellTH;
+  const note=$('vocNote');
+  if(note)note.innerHTML='数据来自板端 21VOC 空气质量模块（UART 9600 8N1，GPIO39/40）主动上报，约 1 秒一帧，与温度、能耗同一实时数据帧经 MQTT 同步。参考 GB/T 18883-2022 室内空气质量标准（<b>非方案判定阈值</b>）：甲醛 ≤80 μg/m³、TVOC ≤600 μg/m³、CO₂ ≤1000 ppm（1 h 均值）；模块温度受 PCB 自热影响偏高，不作为库温使用。';
 }
 function renderConnBar(){
   const c=Conn.cfg||DEFAULT_CONFIG;
