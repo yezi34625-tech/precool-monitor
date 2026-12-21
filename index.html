@@ -934,143 +934,518 @@ tbody tr:hover td{background:#F2F7FE}
   .d3-acts .btn{padding:0 8px}
 }
 </style>
-  <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/app.css">
 </head>
-<body>
-<div class="app v2-app">
-  <!-- ============ V2 顶部导航 ============ -->
-  <header class="v2-header" id="v2Header">
-    <div class="v2-header-inner">
-      <a class="v2-brand" href="#/overview" id="v2Brand" aria-label="返回总览">
-        <span class="v2-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 26 26" fill="none">
-            <path d="M13 3.2c-4.6 2.4-7.4 6-7.4 10.1 0 4.3 3.2 7.4 7.4 9.5 4.2-2.1 7.4-5.2 7.4-9.5 0-4.1-2.8-7.7-7.4-10.1z" stroke="currentColor" stroke-width="1.7" fill="rgba(255,255,255,0.14)"/>
-            <path d="M13 7v13M13 11l3.2-2.4M13 15l-3.2-2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <span class="v2-brand-text">
-          <h1>川南茶叶冷链预冷监测工作站</h1>
-          <small>移动预冷库 · 监控驾驶舱 · 宜宾产地 · 实机数据实时监测</small>
-        </span>
-      </a>
-
-      <nav class="v2-nav" id="v2Nav" aria-label="主导航">
-        <span class="v2-nav-indicator" id="v2NavIndicator" aria-hidden="true"></span>
-        <button type="button" class="v2-nav-item is-active" data-page="overview" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
-          <span>总览</span>
-        </button>
-        <button type="button" class="v2-nav-item" data-page="temp">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 8v6"/></svg>
-          <span>温度监测</span>
-        </button>
-        <button type="button" class="v2-nav-item" data-page="energy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2.8 5.5 13h5l-1 8.2L18 10h-5l0-7.2z" stroke-linejoin="round"/></svg>
-          <span>能耗分析</span>
-        </button>
-        <button type="button" class="v2-nav-item" data-page="gas">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8.5h9a2.5 2.5 0 1 0-2.5-2.5"/><path d="M4 12.5h13a2.5 2.5 0 1 1-2.5 2.5"/><path d="M4 16.5h6"/></svg>
-          <span>气体与 VOC</span>
-        </button>
-        <button type="button" class="v2-nav-item" data-page="alarm" id="v2NavAlarm">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
-          <span>报警与历史</span>
-          <i class="v2-nav-dot" id="v2AlarmDot" aria-hidden="true"></i>
-          <span class="v2-nav-badge" id="v2AlarmBadge" aria-label="待处理报警数" hidden>0</span>
-        </button>
-      </nav>
-
-      <div class="v2-actions">
-        <button type="button" class="v2-conn" id="btnConn" title="数据源与连接配置">
-          <span class="conn-pill sim" id="connPill"><i></i><span id="connPillText">等待数据接入…</span></span>
-        </button>
-        <span class="v2-clock" id="topClock" title="当前时间">--:--:--</span>
-        <button type="button" class="v2-tool-btn" id="btnRefresh" title="立即刷新数据">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 11a8 8 0 0 0-14.6-4.2L4 8.2"/><path d="M4 4.2v4.6h4.6"/><path d="M4 13a8 8 0 0 0 14.6 4.2L20 15.8"/><path d="M20 19.8v-4.6h-4.6"/></svg>
-          <span class="v2-tool-label">刷新</span>
-        </button>
-        <div class="v2-auto-group">
-          <button type="button" class="v2-tool-btn v2-auto-btn" id="btnAuto" title="自动刷新开关">
-            <i class="live-dot" id="liveDot"></i>
-            <span id="v2AutoLabel">自动刷新 关</span>
-          </button>
-          <button type="button" class="v2-tool-btn v2-3d-btn" id="btn3dShow" title="打开三维科普展演（与当前数据同源）">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
-            <span class="v2-tool-label">3D 演练</span>
-          </button>
-          <span class="v2-sr-only" id="liveText">实时数据 · 自动刷新关闭</span>
+<body class="v2-boot">
+<header class="v2-header" id="v2Header">
+  <div class="v2-header-inner">
+    <a class="v2-brand" href="#/overview" aria-label="智慧冷链监控平台 · 总览">
+      <span class="v2-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 26 26" fill="none"><path d="M13 3.2c-4.6 2.4-7.4 6-7.4 10.1 0 4.3 3.2 7.4 7.4 9.5 4.2-2.1 7.4-5.2 7.4-9.5 0-4.1-2.8-7.7-7.4-10.1z" stroke="#FFFFFF" stroke-width="1.7" fill="rgba(255,255,255,0.16)"/><path d="M13 7v13M13 11l3.2-2.4M13 15l-3.2-2.4" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </span>
+      <span class="v2-brand-text"><h1>智慧冷链监控平台</h1><small>川南茶叶预冷 · 宜宾产地 · 实机数据实时监测</small></span>
+    </a>
+    <nav class="v2-nav" id="v2Nav" aria-label="主导航">
+      <span class="v2-nav-indicator" id="v2NavIndicator" aria-hidden="true"></span>
+      <button type="button" class="v2-nav-item" data-page="overview"><i class="v2-ico" data-ic="overview"></i><span>总览</span></button>
+      <button type="button" class="v2-nav-item" data-page="temp"><i class="v2-ico" data-ic="temp"></i><span>温度监测</span></button>
+      <button type="button" class="v2-nav-item" data-page="energy"><i class="v2-ico" data-ic="energy"></i><span>能耗分析</span></button>
+      <button type="button" class="v2-nav-item" data-page="gas"><i class="v2-ico" data-ic="gas"></i><span>气体与 VOC</span></button>
+      <button type="button" class="v2-nav-item" data-page="alarm"><i class="v2-ico" data-ic="alarm"></i><span>报警与历史</span><span class="v2-nav-dot" aria-hidden="true"></span><span class="v2-nav-badge" id="v2AlarmBadge" hidden>0</span></button>
+    </nav>
+    <div class="v2-actions">
+      <button type="button" class="v2-pill" id="v2ConnPill" title="连接状态与配置"><i class="v2-pill-dot" aria-hidden="true"></i><span class="v2-pill-text" id="v2ConnText">等待数据接入…</span></button>
+      <span class="v2-clock" id="v2Clock" title="当前时间">--:--:--</span>
+      <button type="button" class="v2-action" id="v2Refresh" title="立即刷新"><i class="v2-ico" data-ic="refresh"></i><span>刷新</span></button>
+      <button type="button" class="v2-action v2-auto" id="v2Auto" title="切换自动刷新"><i class="v2-ico" data-ic="auto"></i><span id="v2AutoLabel">自动刷新 关</span></button>
+      <button type="button" class="v2-action" id="v2D3" title="打开三维科普展演"><i class="v2-ico" data-ic="3d"></i><span>3D 演练</span></button>
+      <button type="button" class="v2-action v2-user" id="v2User" title="系统与口径" aria-label="系统与口径"><i class="v2-ico" data-ic="user"></i></button>
+    </div>
+  </div>
+</header>
+<div class="v2-mega" id="v2Mega" role="region" aria-label="二级导航">
+  <div class="v2-mega-panel" id="v2MegaPanel"></div>
+</div>
+<div class="v2-drawer-mask" id="v2DrawerMask" aria-hidden="true" hidden></div>
+<aside class="v2-drawer" id="v2Drawer" aria-hidden="true" aria-label="系统与口径">
+  <div class="v2-drawer-head">
+    <div><span class="v2-drawer-eyebrow">SYSTEM</span><h2>系统与口径</h2></div>
+    <button type="button" class="v2-icon-btn" id="v2DrawerClose" aria-label="关闭">×</button>
+  </div>
+  <div class="v2-drawer-body" id="v2DrawerBody">
+    <div class="v2-drawer-tools">
+      <button type="button" class="v2-drawer-btn" id="v2OpenConn">连接配置</button>
+      <button type="button" class="v2-drawer-btn" id="v2OpenTest">报警测试注入</button>
+      <button type="button" class="v2-drawer-btn" id="v2Open3D">3D 演练</button>
+    </div>
+  </div>
+</aside>
+<main class="v2-pages" id="v2Pages">
+  <section class="v2-page" data-page="overview" aria-label="总览">
+    <!-- 阶段二 · 库区状态横幅（通栏 12 列） -->
+    <section class="ov-banner" id="ovBanner" data-level="ok" aria-label="库区状态横幅"></section>
+    <!-- 阶段二 · 四个 KPI 标准指标卡（4 × 3 列） -->
+    <section class="ov-kpis" id="ovKpis" aria-label="关键指标"></section>
+    <!-- 阶段二 · 主区 8 : 4（趋势图 + 设备运行状态） -->
+    <div class="ov-main">
+      <section class="card ov-card ov-trend" id="ovTrendCard" aria-label="温湿度综合趋势">
+        <div class="ov-card-head ov-trend-head">
+          <div class="ov-title"><h3>温湿度综合趋势</h3><span class="ov-en">TEMP &amp; HUMIDITY</span></div>
+          <div class="ov-head-ctl" id="ovTrendCtl"></div>
         </div>
-        <button type="button" class="v2-tool-btn v2-user-btn" id="v2UserBtn" title="系统与口径 / 连接信息" aria-label="打开系统与口径">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.6 3.8-5.6 7.5-5.6s6.7 2 7.5 5.6"/></svg>
-        </button>
+        <div class="ov-legend" id="ovLegend"></div>
+        <div class="ov-chart" id="ovTrendChart"></div>
+        <div class="ov-note" id="ovTrendNote"></div>
+      </section>
+      <section class="card ov-card ov-devices" id="ovDevices" aria-label="设备运行状态">
+        <div class="ov-card-head">
+          <div class="ov-title"><h3>设备运行状态</h3><span class="ov-en">DEVICES</span></div>
+          <div class="ov-dev-tag" id="ovDevTag"></div>
+        </div>
+        <div class="ov-dev-list" id="ovDevList"></div>
+        <div class="ov-note" id="ovDevNote"></div>
+      </section>
+    </div>
+    <!-- 阶段二 · 实时报警与通知（通栏 12 列，内部分 7 : 5） -->
+    <section class="card ov-card ov-alerts" id="ovAlertsCard" aria-label="实时报警与通知">
+      <div class="ov-card-head">
+        <div class="ov-title"><h3>实时报警与通知</h3><span class="ov-en">ALARMS &amp; NOTICES</span></div>
+        <div class="ov-head-right" id="ovAlertsHead"></div>
+      </div>
+      <div class="ov-alerts-body">
+        <div class="ov-alarm-pane">
+          <div class="ov-subhead"><span>实时报警</span><span class="ov-sub-note" id="ovAlarmSum"></span></div>
+          <div class="ov-alarm-list" id="ovAlarmList"></div>
+        </div>
+        <div class="ov-notice-pane">
+          <div class="ov-subhead"><span>通知与动态</span><span class="ov-sub-note" id="ovNoticeSum"></span></div>
+          <div class="ov-notice-chips" id="ovNoticeChips"></div>
+          <div class="ov-notice-foot" id="ovNoticeFoot"></div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <section class="v2-page" data-page="temp" aria-label="温度监测">
+    <!-- 阶段四 · 库区状态横幅（通栏 12 列） -->
+    <section class="ov-banner tp-banner" id="tpBanner" data-level="ok" aria-label="温度状态横幅"></section>
+    <!-- 阶段四 · 四个 KPI 标准指标卡（4 × 3 列） -->
+    <section class="ov-kpis tp-kpis" id="tpKpis" aria-label="温度关键指标"></section>
+    <!-- 阶段四 · 主区 8 : 4（温湿度综合趋势 + 测点在线状态 / 温度报警与通知） -->
+    <div class="tp-main">
+      <section class="card ov-card tp-card tp-trend" id="tpTrendCard" aria-label="温湿度综合趋势">
+        <div class="ov-card-head tp-trend-head">
+          <div class="ov-title"><h3>温湿度综合趋势</h3><span class="ov-en">TEMP &amp; HUMIDITY TREND</span></div>
+          <div class="ov-head-ctl" id="tpTrendCtl">
+            <div class="ov-seg" id="tpRangeSeg" role="group" aria-label="趋势时间范围">
+              <button type="button" data-tp-range="1h" title="近 1 小时" aria-pressed="false">1 小时</button>
+              <button type="button" data-tp-range="6h" title="近 6 小时" aria-pressed="false">6 小时</button>
+              <button type="button" data-tp-range="24h" title="近 24 小时" aria-pressed="false">24 小时</button>
+              <button type="button" data-tp-range="batch" title="本批次全过程" aria-pressed="false">本批次</button>
+            </div>
+            <select id="tpZoneSel" class="tp-sel" aria-label="库区筛选"></select>
+            <button type="button" class="ov-btn ov-btn-ghost tp-reset" id="tpReset" title="重置筛选（全库 / 近 6 小时 / 默认批次）">重置</button>
+          </div>
+        </div>
+        <div class="ov-legend" id="tpLegend"></div>
+        <div class="ov-chart" id="tpTrendChart"></div>
+        <div class="ov-note" id="tpTrendNote"></div>
+      </section>
+      <div class="tp-side">
+        <section class="card ov-card tp-card tp-probes" id="tpProbeCard" aria-label="测点在线状态">
+          <div class="ov-card-head">
+            <div class="ov-title"><h3>测点在线状态</h3><span class="ov-en">PROBES</span></div>
+            <div class="ov-dev-tag" id="tpProbeTag"></div>
+          </div>
+          <div class="ov-dev-list tp-probe-list" id="tpProbeList"></div>
+          <div class="ov-note" id="tpProbeNote"></div>
+        </section>
+        <section class="card ov-card tp-card tp-alerts" id="tpAlertCard" aria-label="温度报警与通知">
+          <div class="ov-card-head">
+            <div class="ov-title"><h3>温度报警与通知</h3><span class="ov-en">ALARMS &amp; NOTICES</span></div>
+            <div class="ov-head-right" id="tpAlertCtl"></div>
+          </div>
+          <div class="tp-alert-body">
+            <div class="tp-alert-list" id="tpAlertList"></div>
+            <div class="tp-notice" id="tpNotice"></div>
+          </div>
+        </section>
       </div>
     </div>
-    <div class="v2-mega" id="v2Mega" aria-hidden="true"></div>
+    <!-- 阶段四 · 次区：库区温度分布 5 / 测点温度对比与参考区间 3 / 温度异常统计 4 -->
+    <div class="tp-sub">
+      <section class="card ov-card tp-card tp-zones" id="tpZoneCard" aria-label="库区温度分布">
+        <div class="ov-card-head">
+          <div class="ov-title"><h3>库区温度分布</h3><span class="ov-en">ZONE DISTRIBUTION</span></div>
+          <div class="ov-dev-tag" id="tpZoneTag"></div>
+        </div>
+        <div class="tp-zone-list" id="tpZoneList"></div>
+        <div class="ov-note" id="tpZoneNote"></div>
+      </section>
+      <section class="card ov-card tp-card tp-compare" id="tpCompareCard" aria-label="各测点温度对比与参考区间">
+        <div class="ov-card-head">
+          <div class="ov-title"><h3>测点温度对比</h3><span class="ov-en">COMPARE</span></div>
+          <div class="ov-dev-tag" id="tpCompareTag"></div>
+        </div>
+        <div class="tp-compare" id="tpCompare"></div>
+        <div class="ov-note" id="tpCompareNote"></div>
+      </section>
+      <section class="card ov-card tp-card tp-anomaly" id="tpAnomalyCard" aria-label="温度异常统计">
+        <div class="ov-card-head">
+          <div class="ov-title"><h3>温度异常统计</h3><span class="ov-en">ANOMALY STATS</span></div>
+          <div class="ov-dev-tag" id="tpAnomalyTag"></div>
+        </div>
+        <div class="tp-anomaly" id="tpAnomaly"></div>
+      </section>
+    </div>
+    <!-- 阶段四 · 整行：测点明细表 / 温度历史追溯表（页签切换） -->
+    <section class="card ov-card tp-card tp-tablecard" id="tpTableCard" aria-label="测点明细与温度历史追溯">
+      <div class="ov-card-head tp-table-head">
+        <div class="ov-title"><h3 id="tpTableTitle">测点明细表</h3><span class="ov-en" id="tpTableEn">POINTS</span></div>
+        <div class="ov-head-right tp-table-ctl" id="tpTableCtl">
+          <div class="ov-seg" id="tpTableTabs" role="tablist" aria-label="表格视图">
+            <button type="button" role="tab" data-tp-tab="points" aria-selected="true" class="is-on">测点明细表</button>
+            <button type="button" role="tab" data-tp-tab="history" aria-selected="false">温度历史追溯</button>
+          </div>
+        </div>
+      </div>
+      <div class="tp-table-scroll" id="tpTableScroll">
+        <table class="tp-table" id="tpTable">
+          <thead><tr id="tpTableHead"></tr></thead>
+          <tbody id="tpTableBody"></tbody>
+        </table>
+      </div>
+      <div class="ov-note" id="tpTableNote"></div>
+    </section>
+  </section>
+  <section class="v2-page" data-page="energy" aria-label="能耗分析">
+    <div id="enBanner" class="ov-banner en-banner" data-level="ok"></div>
+    <div id="enKpis" class="ov-kpis en-kpis"></div>
+    <div class="en-main">
+      <section class="card ov-card en-card en-core" id="enCoreCard" aria-label="总体能耗核心展示">
+        <div class="ov-card-head en-core-head">
+          <div class="ov-title"><h3>总体能耗</h3><span class="ov-en">ENERGY CORE</span></div>
+          <div class="ov-head-right"><span class="ov-tag tone-cal en-core-flag">4 台风机合计 · 横纵切换</span><span class="ov-head-count" id="enCoreRange"></span></div>
+        </div>
+        <div class="en-core-body">
+          <div class="en-core-hero" id="enCoreHero"></div>
+          <div class="en-hchart" id="enHChart" role="img" aria-label="分时用电横向条形图：纵轴时间，横轴电量 Wh"></div>
+        </div>
+        <div class="ov-note" id="enCoreNote"></div>
+      </section>
+      <section class="card ov-card en-card en-trend" id="enTrendCard" aria-label="历史能耗趋势">
+        <div class="ov-card-head en-trend-head">
+          <div class="ov-title"><h3>历史能耗趋势</h3><span class="ov-en">TREND</span></div>
+          <div class="ov-head-right en-trend-ctl" id="enTrendCtl">
+            <div class="ov-seg" id="enRangeSeg" role="group" aria-label="趋势时间范围">
+              <button type="button" data-en-range="1h" title="近 1 小时" aria-pressed="false">1 小时</button>
+              <button type="button" data-en-range="6h" title="近 6 小时" aria-pressed="false">6 小时</button>
+              <button type="button" data-en-range="24h" title="近 24 小时" aria-pressed="false">24 小时</button>
+              <button type="button" data-en-range="batch" title="本批次全过程" aria-pressed="false">本批次</button>
+            </div>
+            <button type="button" class="ov-btn ov-btn-ghost en-reset" id="enReset" title="重置为 近 6 小时 / 默认批次 / 按日统计 / 全库">重置</button>
+          </div>
+        </div>
+        <div class="ov-legend en-legend" id="enLegend"></div>
+        <div class="ov-chart en-trend-chart" id="enTrendChart"></div>
+        <div class="ov-note" id="enTrendNote"></div>
+      </section>
+      <div class="en-side">
+        <section class="card ov-card en-card en-dev" id="enDevCard" aria-label="设备运行状态">
+          <div class="ov-card-head en-card-head"><div class="ov-title"><h3>设备运行状态</h3><span class="ov-en">DEVICES</span></div><div class="ov-dev-tag en-dev-tag" id="enDevTag"></div></div>
+          <div class="ov-dev-list en-dev-list" id="enDevList"></div>
+        </section>
+        <section class="card ov-card en-card en-alert" id="enAlertCard" aria-label="实时报警与通知">
+          <div class="ov-card-head en-card-head"><div class="ov-title"><h3>实时报警与通知</h3><span class="ov-en">ALERTS</span></div><div class="ov-head-right" id="enAlertCtl"></div></div>
+          <div class="en-alert-body"><div class="en-alert-list" id="enAlertList"></div><div class="en-notice" id="enNotice"></div></div>
+        </section>
+      </div>
+    </div>
+    <div class="en-sub">
+      <section class="card ov-card en-card en-rank" id="enRankCard" aria-label="设备能耗横向排名">
+        <div class="ov-card-head en-card-head"><div class="ov-title"><h3>设备能耗排名</h3><span class="ov-en">RANKING</span></div><div class="ov-head-count" id="enRankTag"></div></div>
+        <div class="en-rank" id="enRank"></div>
+        <div class="ov-note" id="enRankNote"></div>
+      </section>
+      <section class="card ov-card en-card en-donut" id="enDonutCard" aria-label="能耗构成环形图">
+        <div class="ov-card-head en-card-head"><div class="ov-title"><h3>能耗构成</h3><span class="ov-en">COMPOSITION</span></div><div class="ov-head-count" id="enDonutTag"></div></div>
+        <div class="en-donut" id="enDonut"></div>
+        <div class="ov-note" id="enDonutNote"></div>
+      </section>
+      <section class="card ov-card en-card en-cmp" id="enCmpCard" aria-label="不同设备能耗对比">
+        <div class="ov-card-head en-card-head"><div class="ov-title"><h3>设备能耗对比</h3><span class="ov-en">COMPARE</span></div><div class="ov-head-count" id="enCmpTag"></div></div>
+        <div class="en-cmp" id="enCmp"></div>
+        <div class="ov-note" id="enCmpNote"></div>
+      </section>
+      <section class="card ov-card en-card en-anomaly" id="enAnomalyCard" aria-label="能耗异常分析">
+        <div class="ov-card-head en-card-head"><div class="ov-title"><h3>能耗异常分析</h3><span class="ov-en">ANOMALY</span></div><div class="ov-head-count" id="enAnomalyTag"></div></div>
+        <div class="en-an" id="enAnomaly"></div>
+        <div class="ov-note" id="enAnomalyNote"></div>
+      </section>
+    </div>
+    <section class="card ov-card en-card en-tablecard" id="enTableCard" aria-label="能耗统计">
+      <div class="ov-card-head en-table-head">
+        <div class="ov-title"><h3>能耗统计</h3><span class="ov-en">ENERGY STATISTICS</span></div>
+        <div id="enSumSlot" class="en-sumrow"></div>
+        <div class="ov-head-right en-table-ctl" id="enTableCtl">
+          <div class="ov-seg" id="enModeSeg" role="group" aria-label="统计口径">
+            <button type="button" data-en-mode="day" title="按日汇总">按日</button>
+            <button type="button" data-en-mode="batch" title="按批次汇总">按批次</button>
+            <button type="button" data-en-mode="unit" title="按单库汇总">按单库</button>
+          </div>
+          <span class="ov-tag tone-sim" id="enTableTag">演示统计</span>
+        </div>
+      </div>
+      <div class="en-table-body">
+        <div id="enTblSlot" class="en-tblslot"><div id="enTblEmpty" class="ov-empty ov-empty-sm en-tbl-empty" style="display:none"></div></div>
+        <div id="enNoteSlot" class="en-noteslot"></div>
+      </div>
+    </section>
+  </section>
+  <section class="v2-page" data-page="gas" aria-label="气体与 VOC">
+    <!-- 阶段六 · 库区状态横幅（通栏 12 列） -->
+    <section class="ov-banner ga-banner" id="gaBanner" data-level="ok" aria-label="气体状态横幅"></section>
+    <!-- 阶段六 · 四个 KPI 标准指标卡（4 × 3 列） -->
+    <section class="ov-kpis ga-kpis" id="gaKpis" aria-label="气体关键指标"></section>
+    <!-- 阶段六 · 主区 8 : 4（气体浓度综合趋势 + 设备运行状态 / 实时报警与通知） -->
+    <div class="ga-main">
+      <section class="card ov-card ga-card ga-trend" id="gaTrendCard" aria-label="气体浓度综合趋势">
+        <div class="ov-card-head ga-trend-head">
+          <div class="ov-title"><h3>气体浓度综合趋势</h3><span class="ov-en">GAS TREND</span></div>
+          <div class="ov-head-ctl" id="gaTrendCtl">
+            <div class="ov-seg" id="gaRangeSeg" role="group" aria-label="趋势时间范围">
+              <button type="button" data-ga-range="1h" title="近 1 小时" aria-pressed="false">1 小时</button>
+              <button type="button" data-ga-range="6h" title="近 6 小时" aria-pressed="false">6 小时</button>
+              <button type="button" data-ga-range="24h" title="近 24 小时" aria-pressed="false">24 小时</button>
+              <button type="button" data-ga-range="batch" title="本批次全过程" aria-pressed="false">本批次</button>
+            </div>
+            <button type="button" class="ov-btn ov-btn-ghost ga-reset" id="gaReset" title="重置为 近 6 小时 / 默认批次 / 乙烯已配置">重置</button>
+          </div>
+        </div>
+        <div class="ov-legend" id="gaLegend"></div>
+        <div class="ov-chart" id="gaTrendChart"></div>
+        <div class="ov-note" id="gaTrendNote"></div>
+      </section>
+      <div class="ga-side">
+        <section class="card ov-card ga-card ga-devices" id="gaDeviceCard" aria-label="设备运行状态">
+          <div class="ov-card-head">
+            <div class="ov-title"><h3>设备运行状态</h3><span class="ov-en">DEVICES</span></div>
+            <div class="ov-dev-tag" id="gaDeviceTag"></div>
+          </div>
+          <div class="ov-dev-list ga-dev-list" id="gaDeviceList"></div>
+          <div class="ov-note" id="gaDeviceNote"></div>
+        </section>
+        <section class="card ov-card ga-card ga-alerts" id="gaAlertCard" aria-label="实时报警与通知">
+          <div class="ov-card-head">
+            <div class="ov-title"><h3>实时报警与通知</h3><span class="ov-en">ALARMS &amp; NOTICES</span></div>
+            <div class="ov-head-right" id="gaAlertCtl"></div>
+          </div>
+          <div class="ga-alert-body">
+            <div class="ga-alert-list" id="gaAlertList"></div>
+            <div class="ga-notice" id="gaNotice"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <!-- 阶段六 · 次区：浓度实时监测 4 / 多测点对比 5 / VOC 指标 3 -->
+    <div class="ga-sub">
+      <section class="card ov-card ga-card ga-conc" id="gaConcCard" aria-label="浓度实时监测">
+        <div class="ov-card-head">
+          <div class="ov-title"><h3>浓度实时监测</h3><span class="ov-en">REALTIME</span></div>
+          <div class="ov-dev-tag" id="gaConcTag"></div>
+        </div>
+        <div class="ga-conc-list" id="gaConcList"></div>
+      </section>
+      <section class="card ov-card ga-card ga-compare" id="gaCompareCard" aria-label="多测点气体浓度对比">
+        <div class="ov-card-head">
+          <div class="ov-title"><h3>多测点对比</h3><span class="ov-en">COMPARE</span></div>
+          <div class="ov-dev-tag" id="gaCompareTag"></div>
+        </div>
+        <div class="ga-cmp" id="gaCompare"></div>
+        <div class="ov-note" id="gaCompareNote"></div>
+      </section>
+      <section class="card ov-card ga-card ga-voc" id="gaVocCard" aria-label="VOC 指标">
+        <div class="ov-card-head">
+          <div class="ov-title"><h3>VOC 指标</h3><span class="ov-en">21VOC</span></div>
+          <div class="ov-dev-tag" id="gaVocTag"></div>
+        </div>
+        <div class="ga-voc" id="gaVoc"></div>
+        <div class="ov-note" id="gaVocNote"></div>
+      </section>
+    </div>
+    <!-- 阶段六 · 整行：测点明细表 / 气体历史记录（页签切换） -->
+    <section class="card ov-card ga-card ga-tablecard" id="gaTableCard" aria-label="测点明细与气体历史记录">
+      <div class="ov-card-head ga-table-head">
+        <div class="ov-title"><h3 id="gaTableTitle">测点明细表</h3><span class="ov-en" id="gaTableEn">POINTS</span></div>
+        <div class="ov-head-right ga-table-ctl" id="gaTableCtl">
+          <div class="ov-seg" id="gaTableTabs" role="tablist" aria-label="表格视图">
+            <button type="button" role="tab" data-ga-tab="points" aria-selected="true" class="is-on">测点明细表</button>
+            <button type="button" role="tab" data-ga-tab="history" aria-selected="false">气体历史记录</button>
+          </div>
+        </div>
+      </div>
+      <div class="ga-table-scroll" id="gaTableScroll">
+        <table class="ga-table" id="gaTable">
+          <thead><tr id="gaTableHead"></tr></thead>
+          <tbody id="gaTableBody"></tbody>
+        </table>
+      </div>
+      <div class="ov-note" id="gaTableNote"></div>
+    </section>
+  </section>
+  <section class="v2-page" data-page="alarm" aria-label="报警与历史">
+    <!-- 阶段七 · 库区状态横幅（通栏 12 列） -->
+    <section class="ov-banner al-banner" id="alBanner" data-level="ok" aria-label="报警与历史状态横幅"></section>
+    <!-- 阶段七 · 四个 KPI 标准指标卡（4 × 3 列） -->
+    <section class="ov-kpis al-kpis" id="alKpis" aria-label="报警与历史关键指标"></section>
+    <!-- 阶段七 · 主区 8 : 4（批次全过程追溯曲线 + 设备运行状态 / 实时报警与通知） -->
+    <div class="al-main">
+      <section class="card ov-card al-card al-trend" id="alTrendCard" aria-label="批次全过程追溯曲线">
+        <div class="ov-card-head al-trend-head">
+          <div class="ov-title"><h3>批次全过程追溯曲线</h3><span class="ov-en">BATCH TRACE</span></div>
+          <div class="ov-head-ctl al-trend-ctl" id="alTrendCtl">
+            <button type="button" class="ov-btn ov-btn-ghost al-reset" id="alReset" title="重置筛选（全部报警 / 默认批次 / 报警记录表）">重置</button>
+          </div>
+        </div>
+        <div class="ov-legend al-legend-row">
+          <div class="ov-lg-items" id="alLegend"></div>
+          <div class="ov-now" id="alNow"></div>
+        </div>
+        <div class="ov-chart al-trend-chart" id="alTrendChart"></div>
+        <div class="ov-note" id="alTrendNote"></div>
+      </section>
+      <div class="al-side">
+        <section class="card ov-card al-card al-dev" id="alDevCard" aria-label="设备运行状态">
+          <div class="ov-card-head al-card-head">
+            <div class="ov-title"><h3>设备运行状态</h3><span class="ov-en">DEVICES</span></div>
+            <div class="ov-dev-tag al-dev-tag" id="alDevTag"></div>
+          </div>
+          <div class="ov-dev-list al-dev-list" id="alDevList"></div>
+          <div class="al-sound-bar" id="alSoundBar" aria-label="声音与报警测试"></div>
+          <div class="ov-note" id="alDevNote"></div>
+        </section>
+        <section class="card ov-card al-card al-notice-card" id="alNoticeCard" aria-label="实时报警与通知">
+          <div class="ov-card-head al-card-head">
+            <div class="ov-title"><h3>实时报警与通知</h3><span class="ov-en">ALERTS</span></div>
+            <div class="ov-head-right" id="alNoticeCtl"></div>
+          </div>
+          <div class="al-notice-body">
+            <div class="al-notice-list" id="alNoticeList"></div>
+            <div class="al-notice-line" id="alNotice"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <!-- 阶段七 · 次区：报警中心（通栏 2 列报警行） -->
+    <section class="card ov-card al-card al-alarms" id="alAlarmCard" aria-label="报警中心">
+      <div class="ov-card-head al-card-head">
+        <div class="ov-title"><h3>报警中心</h3><span class="ov-en">ALARMS</span></div>
+        <div class="ov-head-right al-alarm-ctl" id="alAlarmCtl">
+          <div class="ov-seg" id="alFilterSeg" role="group" aria-label="报警筛选">
+            <button type="button" data-al-filter="全部" title="全部报警">全部</button>
+            <button type="button" data-al-filter="未处理" title="仅待处理（未确认）">未处理</button>
+            <button type="button" data-al-filter="超温" title="超温类报警">超温</button>
+            <button type="button" data-al-filter="气体" title="气体类报警（超限 / 氧气偏低 / 二氧化碳偏高）">气体</button>
+            <button type="button" data-al-filter="设备" title="设备类报警（探头故障 / 断电 / 开门超时）">设备</button>
+          </div>
+          <span class="ov-head-count" id="alAlarmCount"></span>
+        </div>
+      </div>
+      <div class="al-alarm-list" id="alAlarmList"></div>
+      <div class="ov-note" id="alAlarmNote"></div>
+    </section>
+    <!-- 阶段七 · 整行：报警记录表 / 批次汇总 / 门槛与分档（页签切换） -->
+    <section class="card ov-card al-card al-tablecard" id="alTableCard" aria-label="报警记录与批次汇总">
+      <div class="ov-card-head al-table-head">
+        <div class="ov-title"><h3 id="alTableTitle">报警记录表</h3><span class="ov-en" id="alTableEn">ALARM LOG</span></div>
+        <div class="ov-head-right al-table-ctl" id="alTableCtl">
+          <div class="ov-seg" id="alTableTabs" role="tablist" aria-label="表格视图">
+            <button type="button" role="tab" data-al-tab="log" aria-selected="true" class="is-on">报警记录表</button>
+            <button type="button" role="tab" data-al-tab="sum" aria-selected="false">批次汇总</button>
+            <button type="button" role="tab" data-al-tab="rules" aria-selected="false">门槛与分档</button>
+          </div>
+          <span class="ov-tag tone-cal" id="alTableTag">演示</span>
+        </div>
+      </div>
+      <div class="al-table-body" id="alTableBody">
+        <div class="al-panel is-on" data-al-panel="log">
+          <div class="al-table-scroll" id="alLogScroll">
+            <table class="al-table" id="alLogTable">
+              <thead><tr><th>时间</th><th>类型</th><th>触发测点</th><th>数值</th><th>处理状态</th></tr></thead>
+              <tbody id="alLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="al-panel" data-al-panel="sum">
+          <div class="al-sumgrid" id="alSum"></div>
+          <div class="ov-note" id="alSumNote"></div>
+        </div>
+        <div class="al-panel" data-al-panel="rules">
+          <div class="al-rules">
+            <div class="al-rule-col">
+              <div class="al-rule-h">越限持续时间门槛<span>GATE</span></div>
+              <div class="al-rule-scroll" id="alGateHost"></div>
+            </div>
+            <div class="al-rule-col">
+              <div class="al-rule-h">状态分档说明<span>STATUS</span></div>
+              <div class="al-rule-scroll" id="alStatusHost"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+<a id="btn3dShow" href="precool3d.html" target="_blank" rel="noopener" title="打开三维科普展演（与当前数据同源）">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+<span>3D 展演</span></a>
+
+<div class="app">
+
+  <!-- ============ 第 1 段 · 顶部全局条 ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="22" height="22" viewBox="0 0 26 26" fill="none">
+          <path d="M13 3.2c-4.6 2.4-7.4 6-7.4 10.1 0 4.3 3.2 7.4 7.4 9.5 4.2-2.1 7.4-5.2 7.4-9.5 0-4.1-2.8-7.7-7.4-10.1z" stroke="#FFFFFF" stroke-width="1.7" fill="rgba(255,255,255,0.16)"/>
+          <path d="M13 7v13M13 11l3.2-2.4M13 15l-3.2-2.4" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>川南茶叶冷链预冷监测工作站</h1>
+        <div class="sub">移动预冷库 · 监控驾驶舱 · 宜宾产地 · 实机数据实时监测</div>
+      </div>
+    </div>
+    <div class="tb-mid">
+      <span class="conn-pill sim" id="connPill"><i></i><span id="connPillText">等待数据接入…</span></span>
+      <span class="tb-sep"></span>
+      <span class="live-pill"><i class="live-dot" id="liveDot"></i><span id="liveText">实时数据 · 自动刷新关闭</span></span>
+    </div>
+    <div class="tb-right">
+      <span class="clock" id="topClock">--:--:--</span>
+      <button class="btn" id="btnConn">WiFi 热点连接</button>
+      <button class="btn" id="btnRefresh">立即刷新</button>
+      <button class="btn primary" id="btnAuto">开启自动刷新</button>
+    </div>
   </header>
 
-  <!-- ============ V2 系统与口径抽屉 ============ -->
-  <div class="v2-drawer-backdrop" id="v2DrawerBackdrop"></div>
-  <aside class="v2-drawer" id="v2Drawer" aria-hidden="true" aria-label="系统与口径">
-    <div class="v2-drawer-head">
-      <div>
-        <h3>系统与口径</h3>
-        <p>数据连接 · 方案依据 · 口径说明</p>
-      </div>
-      <button type="button" class="v2-drawer-close" id="v2DrawerClose" aria-label="关闭抽屉">✕</button>
-    </div>
-    <div class="v2-drawer-body" id="v2DrawerBody">
-      <section class="v2-drawer-section">
-        <h4>数据连接</h4>
-        <div class="src-bar" id="srcBar"></div>
-      </section>
-      <div id="v2DrawerMount"></div>
-    </div>
-  </aside>
+  <!-- ============ 数据源标签条（设备 / 数据源 / 帧） ============ -->
+  <div class="src-bar" id="srcBar"></div>
 
-  <main class="v2-main" id="v2Main">
-    <section class="v2-page" data-page="overview" id="page-overview" aria-label="总览">
-      <div class="v2-page-inner">
-        <div class="v2-page-head">
-          <div><h2>总览</h2><p>全局监控中心 · 库区运行状态、关键指标与实时设备</p></div>
-          <span class="v2-page-chip">OVERVIEW</span>
-        </div>
-      </div>
-    </section>
-    <section class="v2-page" data-page="temp" id="page-temp" aria-label="温度监测">
-      <div class="v2-page-inner">
-        <div class="v2-page-head">
-          <div><h2>温度监测</h2><p>温度实时监控与历史分析 · 库区平面、趋势与测点</p></div>
-          <span class="v2-page-chip">TEMPERATURE</span>
-        </div>
-      </div>
-    </section>
-    <section class="v2-page" data-page="energy" id="page-energy" aria-label="能耗分析">
-      <div class="v2-page-inner">
-        <div class="v2-page-head">
-          <div><h2>能耗分析</h2><p>整库能耗与设备用电分析 · 累计电量、趋势与统计</p></div>
-          <span class="v2-page-chip">ENERGY</span>
-        </div>
-      </div>
-    </section>
-    <section class="v2-page" data-page="gas" id="page-gas" aria-label="气体与 VOC">
-      <div class="v2-page-inner">
-        <div class="v2-page-head">
-          <div><h2>气体与 VOC</h2><p>库区空气环境监测 · O₂ / CO₂ / 乙烯与 VOC 指标</p></div>
-          <span class="v2-page-chip">GAS &amp; VOC</span>
-        </div>
-      </div>
-    </section>
-    <section class="v2-page" data-page="alarm" id="page-alarm" aria-label="报警与历史">
-      <div class="v2-page-inner">
-        <div class="v2-page-head">
-          <div><h2>报警与历史</h2><p>异常处理与数据追溯 · 报警中心、处理记录与批次历史</p></div>
-          <span class="v2-page-chip">ALARMS &amp; HISTORY</span>
-        </div>
-      </div>
-    </section>
-  </main>
+  <!-- ============ v2.2 标签分屏导航 ============ -->
+  <nav class="tabbar" id="tabbar" aria-label="板块导航">
+    <button type="button" class="tab-btn on" data-tab="overview">总览</button>
+    <button type="button" class="tab-btn" data-tab="temp">温度</button>
+    <button type="button" class="tab-btn" data-tab="alarm" id="tabAlarm">报警<span class="tab-badge" id="tabAlarmBadge">0</span></button>
+    <button type="button" class="tab-btn" data-tab="zone">库区</button>
+    <button type="button" class="tab-btn" data-tab="cam" id="tabCam">摄像头</button>
+    <button type="button" class="tab-btn" data-tab="energy">能耗</button>
+    <button type="button" class="tab-btn" data-tab="system">系统</button>
+    <span class="tab-grow"></span>
+    <span class="tab-hint">单屏板块 · 点标签切换</span>
+    <button type="button" class="tab-toggle" id="btnTabsOff">返回长页</button>
+  </nav>
 
-<div class="pane-stack" id="paneStack">
+  <div class="pane-stack" id="paneStack">
   <!-- ============ 第 2 段 · 首屏结论区 ============ -->
   <section class="card" data-pane="cam" id="camCard">
     <div class="card-head">
@@ -1178,7 +1553,7 @@ tbody tr:hover td{background:#F2F7FE}
           </div>
         </div>
         <div class="card-note">
-          分区与布点依据方案表2：送风口区、货物堆芯、回风区、库内死角、库外环境、气体监测区；气体测点按库体容积设 1—3 个，取气口朝上、避开门口气流直吹位置。采收高峰可加密堆芯测点。库外环境点为环境基准，不参与库内分区调控判定。
+          分区与布点依据方案表2：送风口区、货物堆芯、回风区、库内死角、库外环境五个库区，每区 1 个温湿度探头；气体取气口按库体容积设 1—3 个，取气口朝上、避开门口气流直吹位置。库外环境点为环境基准，不参与库内分区调控判定。
         </div>
       </section>
 
@@ -1294,7 +1669,13 @@ tbody tr:hover td{background:#F2F7FE}
     <section class="card" id="gasCard" data-pane="zone">
       <div class="card-head">
         <div class="card-title"><span class="bar"></span>库内 O₂ / CO₂ 浓度趋势 <span class="en">Gas</span></div>
-        <div class="hd-tags"><span class="tag tag-thr">判定阈值·待标定</span></div>
+        <div class="hd-tags">
+          <select id="selEthylene" aria-label="乙烯传感器配置">
+            <option value="yes">乙烯已配置 · 按浓度判定</option>
+            <option value="no">乙烯未配置 · 换气周期替代</option>
+          </select>
+          <span class="tag tag-thr">判定阈值·待标定</span>
+        </div>
       </div>
       <div id="gasFold" class="gas-fold" style="display:none">
         <button type="button" id="gasFoldBtn" class="gas-fold-btn" aria-expanded="false">
@@ -1327,10 +1708,6 @@ tbody tr:hover td{background:#F2F7FE}
     <div class="card-head">
       <div class="card-title"><span class="bar"></span>分区测点表 <span class="en">Points</span><span id="tableCount" style="font-size:11px;color:var(--t40);font-weight:400;margin-left:4px"></span></div>
       <div class="hd-tags">
-        <select id="selEthylene" aria-label="乙烯传感器配置">
-          <option value="yes">乙烯已配置 · 按浓度判定</option>
-          <option value="no">乙烯未配置 · 换气周期替代</option>
-        </select>
         <select id="selBatch" aria-label="入库批次"></select>
         <button class="btn sm" id="btnHistory">批次追溯</button>
       </div>
@@ -1396,7 +1773,7 @@ tbody tr:hover td{background:#F2F7FE}
     <section class="card ib-basis">
       <div class="card-head"><div class="card-title"><span class="bar"></span>方案依据与口径 <span class="en">Basis</span></div></div>
       <div class="card-body" style="font-size:11.5px;color:var(--t60);line-height:1.9">
-        <div>· <b style="color:var(--ink)">表2</b> 单库温湿度与气体监测布点（六分区）</div>
+        <div>· <b style="color:var(--ink)">表2</b> 单库温湿度与气体监测布点（五分区）</div>
         <div>· <b style="color:var(--ink)">表3</b> 分区温控响应规则（四档定性划分）</div>
         <div>· <b style="color:var(--ink)">表4</b> 气体环境响应规则（浓度判定区间）</div>
         <div>· <b style="color:var(--ink)">表5</b> 硬件层 / 控制层 / 应用层构成</div>
@@ -1548,30 +1925,28 @@ const TAG = {
 const DEMO_TEMP_BASE = 4.0;   // 仅界面演示用示例基准，非方案阈值
 const VENT_DEMO = 45;         // 未配乙烯时的演示换气周期（min），非方案阈值
 
+/* 温度监测库区：5 个库区（Z1—Z5），每区 1 个温湿度探头 */
 const ZONES = [
   {id:'Z1',code:'SA',name:'送风口区',x:42,y:44,w:150,h:58,offset:-1.15,color:'#2E7BE0',
-   desc:'送风口气流直吹区域 · 捕捉过冷风险，防止局部冻伤',pts:['T-SA-01','T-SA-02']},
+   desc:'送风口气流直吹区域 · 捕捉过冷风险，防止局部冻伤',pts:['T-SA-01']},
   {id:'Z2',code:'CR',name:'货物堆芯',x:212,y:104,w:206,h:112,offset:1.55,color:'#1B4A9B',
-   desc:'货物堆码中心部位 · 反映物料真实叶温，判断降温是否到位',pts:['T-CR-01','T-CR-02','T-CR-03']},
+   desc:'货物堆码中心部位 · 反映物料真实叶温，判断降温是否到位',pts:['T-CR-01']},
   {id:'Z3',code:'RA',name:'回风区',x:432,y:206,w:180,h:66,offset:0.25,color:'#3FA7D6',
    desc:'回风口附近 · 反映回风温度，作为整库负荷判断依据',pts:['T-RA-01']},
   {id:'Z4',code:'DC',name:'库内死角',x:42,y:200,w:150,h:72,offset:2.70,color:'#7C8FB5',
-   desc:'四角及门侧滞流区域 · 发现降温滞后与气流短路',pts:['T-DC-01','T-DC-02']},
+   desc:'四角及门侧滞流区域 · 发现降温滞后与气流短路',pts:['T-DC-01']},
   {id:'Z5',code:'EX',name:'库外环境',x:650,y:96,w:96,h:96,offset:12.60,color:'#A9BCD8',outside:true,
-   desc:'库门外遮阳处 · 提供入库环境基准，辅助判断开门影响',pts:['T-EX-01']},
-  {id:'Z6',code:'GA',name:'气体监测区',x:432,y:44,w:180,h:96,offset:0.35,color:'#2F9E8F',
-   desc:'库体中部气流平缓处、回风口内侧 · O₂/CO₂，兼作乙烯检测（选配）',pts:['G-GA-01','G-GA-02','G-GA-03']}
+   desc:'库门外遮阳处 · 提供入库环境基准，辅助判断开门影响',pts:['T-EX-01']}
 ];
+/* 气体监测区不作温湿度库区参与 5 分区平面/筛选，仅用于气体测点归组显示 */
+const GAS_ZONE = {id:'Z6',code:'GA',name:'气体监测区',x:432,y:44,w:180,h:96,offset:0.35,color:'#2F9E8F',
+   desc:'库体中部气流平缓处、回风口内侧 · O₂/CO₂，兼作乙烯检测（选配）',pts:['G-GA-01','G-GA-02','G-GA-03']};
 
 const POINTS = [
   {id:'T-SA-01',zone:'Z1',kind:'temp',off:-0.35,pos:'送风口下沿 0.5 m'},
-  {id:'T-SA-02',zone:'Z1',kind:'temp',off: 0.15,pos:'送风口侧方 1.2 m'},
   {id:'T-CR-01',zone:'Z2',kind:'temp',off: 0.35,pos:'堆芯中层 · 第 2 垛'},
-  {id:'T-CR-02',zone:'Z2',kind:'temp',off: 0.75,pos:'堆芯中心 · 第 3 垛'},
-  {id:'T-CR-03',zone:'Z2',kind:'temp',off:-0.15,pos:'堆芯上层 · 第 1 垛'},
   {id:'T-RA-01',zone:'Z3',kind:'temp',off: 0.10,pos:'回风口内侧 0.4 m'},
   {id:'T-DC-01',zone:'Z4',kind:'temp',off: 0.50,pos:'西北角滞流区'},
-  {id:'T-DC-02',zone:'Z4',kind:'temp',off:-0.20,pos:'门侧滞流区'},
   {id:'T-EX-01',zone:'Z5',kind:'temp',off: 0.00,pos:'库门外遮阳处'},
   {id:'G-GA-01',zone:'Z6',kind:'gas',off:0.10,pos:'库体中部 · 取气口朝上',o2:3.4,co2:4.1,c2h4:0.06,vent:32},
   {id:'G-GA-02',zone:'Z6',kind:'gas',off:0.25,pos:'回风口内侧 · 取气口朝上',o2:1.7,co2:6.3,c2h4:0.09,vent:58},
@@ -1600,10 +1975,10 @@ const ALARM_SEED = [
   {type:'超限',          point:'G-GA-03',  value:'乙烯 0.14 μL/L',dur:9,  proc:0, lv:'high'},
   {type:'氧气偏低',      point:'G-GA-02',  value:'O₂ 1.7 %',      dur:23, proc:1, lv:'info'},
   {type:'二氧化碳偏高',  point:'G-GA-02',  value:'CO₂ 6.3 %',     dur:16, proc:0, lv:'warn'},
-  {type:'探头故障',      point:'T-CR-03',  value:'信号中断',       dur:4,  proc:0, lv:'info'},
+  {type:'探头故障',      point:'T-CR-01',  value:'信号中断',       dur:4,  proc:0, lv:'info'},
   {type:'断电',          point:'采集终端',  value:'主电中断 · UPS',dur:2,  proc:1, lv:'high'},
   {type:'开门超时',      point:'D-01 库门',value:'开门 6 min',     dur:6,  proc:0, lv:'warn'},
-  {type:'超温',          point:'T-DC-02',  value:'6.5 ℃',         dur:12, proc:2, lv:'warn'},
+  {type:'超温',          point:'T-DC-01',  value:'6.5 ℃',         dur:12, proc:2, lv:'warn'},
   {type:'超限',          point:'G-GA-02',  value:'CO₂ 6.3 %',     dur:7,  proc:2, lv:'warn'}
 ];
 
@@ -1628,7 +2003,7 @@ function pad(n){return String(n).padStart(2,'0')}
 function fmtTime(d){return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
 function fmtHM(d){return pad(d.getHours())+':'+pad(d.getMinutes())}
 function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function zoneById(id){return ZONES.find(z=>z.id===id)}
+function zoneById(id){if(id==='Z6')return GAS_ZONE;return ZONES.find(z=>z.id===id)}
 function currentBatch(){return BATCHES.find(b=>b.id===state.batch)||BATCHES[0]}
 function chip(s){const st=STATUS_STYLE[s]||['s-fault','#4A5A6E'];return '<span class="chip '+st[0]+'">'+esc(s)+'</span>'}
 function statusColor(list){let best=list[0];list.forEach(s=>{if((SEVERITY[s]||0)>(SEVERITY[best]||0))best=s});return (STATUS_STYLE[best]||['','#7C8B9D'])[1]}
@@ -1758,12 +2133,18 @@ function fmtWh(wh){
   if(a>=0.001)return v.toFixed(3);
   return v.toFixed(4);
 }
+/* 能耗台数口径：INA219 实测的是单台风扇能耗，整库共 4 台风扇 → 页面按 4 台合计（总体能耗）展示：单台读数 × 4 */
+const ENERGY_FAN_COUNT=4;
+function fanEnergyTotal(v){
+  if(v===null||v===undefined||v===''||isNaN(Number(v)))return null;
+  return +(Number(v)*ENERGY_FAN_COUNT).toFixed(2);
+}
 function energySeries(cfg){
   const arr=frameSlice(cfg);
   const base=arr.length&&arr[0].energy?arr[0].energy.cumulative:0;
-  // 数据帧里的能耗单位是 kWh，界面统一换算成 Wh 显示
-  const bars=arr.map(f=>f.energy?+(Number(f.energy.delta||0)*1000).toFixed(2):0);
-  const cum=arr.map(f=>f.energy?+((Number(f.energy.cumulative)-Number(base))*1000).toFixed(2):0);
+  // 数据帧里的能耗单位是 kWh，界面统一换算成 Wh 显示，并按 4 台风机合计
+  const bars=arr.map(f=>f.energy?fanEnergyTotal(Number(f.energy.delta||0)*1000):0);
+  const cum=arr.map(f=>f.energy?fanEnergyTotal((Number(f.energy.cumulative)-Number(base))*1000):0);
   return {bars,cum};
 }
 
@@ -1855,7 +2236,7 @@ function legendHTML(items){return items.map(s=>'<span><i style="background:'+s.c
 function renderControls(){
   const zs=$('selZone');
   if(!zs.options.length){
-    zs.innerHTML='<option value="ALL">全库（全部六分区）</option>'+ZONES.map(z=>'<option value="'+z.id+'">'+z.name+'（'+z.code+'）</option>').join('');
+    zs.innerHTML='<option value="ALL">全库（全部五分区）</option>'+ZONES.map(z=>'<option value="'+z.id+'">'+z.name+'（'+z.code+'）</option>').join('');
     $('selBatch').innerHTML=BATCHES.map(b=>'<option value="'+b.id+'">'+b.id+' · '+b.name+'</option>').join('');
     $('selHistoryBatch').innerHTML=BATCHES.map(b=>'<option value="'+b.id+'">'+b.id+' · '+b.name+'</option>').join('');
   }
@@ -1881,8 +2262,8 @@ function renderKPI(){
   $('kpiBatchSub').innerHTML=esc(b.name)+' · '+b.tons.toFixed(1)+' t '+(state.real?TAG.thr:TAG.demo);
   const enRaw=(state.frame&&state.frame.energy)?state.frame.energy.cumulative:null;
   const en=(enRaw===null||enRaw===undefined||isNaN(Number(enRaw)))?null:Number(enRaw);
-  $('kpiEnergy').innerHTML=en===null?'<span style="color:var(--t40)">—</span><span class="u"> 未接入</span>':fmtWh(en*1000)+'<span class="u"> Wh</span>';
-  $('kpiEnergySub').innerHTML=en===null?'能耗计量未接入 · 不以 0 值代替 '+TAG.cal:'批次累计 · 按 Wh 显示'+(state.real?'（实机 INA219）':'（演示）')+' · 目标节能 25%—30% '+TAG.target;
+  $('kpiEnergy').innerHTML=en===null?'<span style="color:var(--t40)">—</span><span class="u"> 未接入</span>':fmtWh(en*1000*ENERGY_FAN_COUNT)+'<span class="u"> Wh</span>';
+  $('kpiEnergySub').innerHTML=en===null?'能耗计量未接入 · 不以 0 值代替 '+TAG.cal:'批次累计 · 4 台风机合计 · 按 Wh 显示'+(state.real?'（实机 INA219）':'（演示）')+' · 目标节能 25%—30% '+TAG.target;
   $('kpiAlarms').textContent=String(active);
   const ac=$('kpiAlarmsCard'); if(ac)ac.classList.toggle('is-alarm',active>0);
   $('kpiAlarmsSub').innerHTML='未处理 <b>'+pending+'</b> · 共 '+state.alarms.length+' 条 '+(state.real?TAG.thr:TAG.demo);
@@ -2149,17 +2530,19 @@ function renderAlarms(){
     }
   }));
 }
-function energyData(){
-  const r=rng(hash('energyTable'+state.energyMode+state.batch)+state.tick*7);
+function energyData(mode){
+  const m=mode||state.energyMode;
+  const r=rng(hash('energyTable'+m+state.batch)+state.tick*7);
+  const F=ENERGY_FAN_COUNT; // 用电量 / 单位耗电按 4 台风机合计
   const modes={
     day:{cols:['统计日期','所属库区','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
-      rows:Array.from({length:7},(_,i)=>{const d=new Date(2026,2,3-i);return [fmtDate(d),'1# 移动预冷库',(7.2+r()*3).toFixed(1),(18+r()*9).toFixed(1),(9.1+r()*2).toFixed(1),'目标 −25%—30% '+TAG.target]})},
+      rows:Array.from({length:7},(_,i)=>{const d=new Date(2026,2,3-i);return [fmtDate(d),'1# 移动预冷库',(7.2+r()*3).toFixed(1),((18+r()*9)*F).toFixed(1),((9.1+r()*2)*F).toFixed(1),'目标 −25%—30% '+TAG.target]})},
     batch:{cols:['入库批次','品种 / 等级','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
-      rows:BATCHES.map(b=>[b.id,b.variety,(7.5+r()*3).toFixed(1),(22+r()*12).toFixed(1),(9.4+r()*2).toFixed(1),'目标 −25%—30% '+TAG.target])},
+      rows:BATCHES.map(b=>[b.id,b.variety,(7.5+r()*3).toFixed(1),((22+r()*12)*F).toFixed(1),((9.4+r()*2)*F).toFixed(1),'目标 −25%—30% '+TAG.target])},
     unit:{cols:['单库编号','分区配置','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
-      rows:['1# 移动预冷库','2# 移动预冷库','3# 移动预冷库','4# 移动预冷库'].map((u,i)=>[u,'六分区 · '+(3+i)+' 气体点',(6.8+r()*4).toFixed(1),(16+r()*14).toFixed(1),(8.7+r()*2.6).toFixed(1),'目标 −25%—30% '+TAG.target])}
+      rows:['1# 移动预冷库','2# 移动预冷库','3# 移动预冷库','4# 移动预冷库'].map((u,i)=>[u,'五分区 · '+(3+i)+' 气体点',(6.8+r()*4).toFixed(1),((16+r()*14)*F).toFixed(1),((8.7+r()*2.6)*F).toFixed(1),'目标 −25%—30% '+TAG.target])}
   };
-  return modes[state.energyMode];
+  return modes[m];
 }
 function renderEnergy(){
   const seg=$('energySeg'),tbl=$('energyTbl'),tags=$('energyTags'),note=$('energyNote');
@@ -2172,21 +2555,21 @@ function renderEnergy(){
     const comp=e.compressor==='on'?'运行中':(e.compressor==='off'?'已停机':(e.compressor||'—'));
     const duty=(e.duty==null||isNaN(e.duty))?'—':String(e.duty);
     $('energySum').innerHTML=[
-      ['当前功率',wNow==null?'—':wNow.toFixed(2)+' W','W · INA219 实测'],
-      ['累计电量',whCum==null?'—':fmtWh(whCum)+' Wh','Wh · INA219 实测累计'],
+      ['当前功率',wNow==null?'—':(wNow*ENERGY_FAN_COUNT).toFixed(2)+' W','W · 4 台风机合计（INA219 单台 × 4）'],
+      ['累计电量',whCum==null?'—':fmtWh(whCum*ENERGY_FAN_COUNT)+' Wh','Wh · 4 台风机合计（INA219 单台 × 4）'],
       ['压缩机',comp,'板端实时'],
       ['运行占空比',duty,'% · 板端实时']
     ].map(x=>'<div class="esum"><div class="e-k">'+x[0]+'</div><div class="e-v">'+x[1]+'</div><div class="e-u">'+x[2]+'</div></div>').join('');
     if(seg)seg.style.display='none';
     if(tbl)tbl.style.display='none';
     if(tags)tags.querySelector('.tag-demo')?tags.querySelector('.tag-demo').style.display='none':0;
-    if(note)note.innerHTML='当前为<b>现场采集硬件</b>：功率、压缩机状态、占空比与累计电量来自板端 <span class="mono">INA219</span> 实测经 MQTT 实时上报，电量按 <b>Wh</b> 显示累计值。板端未提供按日 / 按批次 / 按单库的历史汇总，统计表已折叠。';
+    if(note)note.innerHTML='当前为<b>现场采集硬件</b>：功率、压缩机状态、占空比与累计电量来自板端 <span class="mono">INA219</span> 单台风扇实测经 MQTT 实时上报，页面已按 <b>4 台风机合计</b>（单台 × 4）显示；电量按 <b>Wh</b> 显示累计值。板端未提供按日 / 按批次 / 按单库的历史汇总，统计表已折叠。';
     return;
   }
   if(seg)seg.style.display='';
   if(tbl)tbl.style.display='';
   if(tags){const t=tags.querySelector('.tag-demo');if(t)t.style.display='';}
-  if(note)note.innerHTML='能耗统计按日、按批次、按单库汇总，可直接对应电费；方案要求每批次预冷结束自动生成过程记录（各分区温度曲线、气体浓度曲线、超限次数、运行时长与单位耗电）。表中"基线对比"为方案预期目标，<b>非实测节能率</b>。';
+  if(note)note.innerHTML='能耗统计按日、按批次、按单库汇总（用电量与单位耗电按 <b>4 台风机合计</b>），可直接对应电费；方案要求每批次预冷结束自动生成过程记录（各分区温度曲线、气体浓度曲线、超限次数、运行时长与单位耗电）。表中"基线对比"为方案预期目标，<b>非实测节能率</b>。';
   seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-mode')===state.energyMode));
   const d=energyData();
   const total=d.rows.reduce((a,row)=>a+Number(row[3]),0);
@@ -2251,15 +2634,21 @@ function renderHistory(){
   $('histRange').textContent=b.start+' 起 · 约 '+(cfg.n*cfg.step/60).toFixed(1)+' h · '+b.chamber;
   const over=3+Math.floor(r()*4),hours=(7.4+r()*2.2).toFixed(1),unit=(8.9+r()*2).toFixed(1);
   const d=(v,u)=>state.real?'—（未接计量）':v+' '+u+'（演示）';
-  $('histSum').innerHTML=[
+  const sumRows=[
     ['批次编号',b.id],['入库量'+(state.real?'（方案设定）':'（演示）'),b.tons.toFixed(1)+' t'],
     ['超限次数',d(over,'次')],['运行时长',d(hours,'h')],
     ['单位耗电',d(unit,'kWh/t')],['品种 / 等级',b.variety]
-  ].map(x=>'<div class="hsum"><div class="h-k">'+x[0]+'</div><div class="h-v">'+x[1]+'</div></div>').join('');
+  ];
+  $('histSum').innerHTML=sumRows.map(x=>'<div class="hsum"><div class="h-k">'+x[0]+'</div><div class="h-v">'+x[1]+'</div></div>').join('');
   const al=(state.alarmLog&&state.alarmLog.length?state.alarmLog:state.alarms).slice(0,6);
   $('histAlarms').innerHTML='<thead><tr><th>时间</th><th>类型</th><th>触发测点</th><th>数值</th><th>处理</th></tr></thead><tbody>'+
     al.map(a=>'<tr><td class="mono">'+a.time+'</td><td>'+esc(a.type)+'</td><td class="mono">'+esc(a.point)+'</td><td class="mono">'+esc(a.value)+'</td><td>'+['未处理','处理中','已处理'][a.proc]+'</td></tr>').join('')+
     '</tbody>';
+  /* 阶段七：供报警与历史页新趋势 / 批次汇总 / 报警记录只读复用（与旧图表、旧表同源） */
+  state.histData={batchId:b.id,start:b.start,chamber:b.chamber,variety:b.variety,tons:b.tons,live:!!live,real:!!state.real,
+    n:cfg.n,step:cfg.step,labels:labels,fullLabels:fullLabels,tavg:tavg,o2:o2,co2:co2,
+    sum:sumRows.map(x=>[x[0],x[1]]),
+    alarms:al.map(a=>({time:a.time,type:a.type,point:a.point,value:a.value,proc:a.proc}))};
 }
 
 function renderAll(){
@@ -2386,7 +2775,7 @@ function initCam(){
     camMqttStart();
   }
   setInterval(function(){
-    if((TAB_STATE.current==='cam' || (window.V2 && V2.current==='overview')) && CAM.mode==='http') refreshCam();
+    if((TAB_STATE.current==='cam'||TAB_STATE.current==='overview'||TAB_STATE.current==='overview:cam') && CAM.mode==='http') refreshCam();
   },1500);
 }
 /* 报警标签未处理数徽标（渲染后调用） */
@@ -2635,7 +3024,7 @@ const BoardAdapter = {
         const f = normalizeBoard(raw, c);
         if (!f) { this._onStatus('error', '已连通，但报文无法映射到测点：请核对 /api/now 的 zones 字段'); return; }
         const live = Object.keys(f.points).filter(k => f.points[k].temp != null).length;
-        this._onStatus('connected', '已连接 ' + this._url + ' · 实机帧 · 有效温度点 ' + live + '/12');
+        this._onStatus('connected', '已连接 ' + this._url + ' · 实机帧 · 有效温度点 ' + live + '/' + POINTS.filter(p=>p.kind==='temp').length);
         this._onFrame(f);
       })
       .catch(e => {
@@ -2685,7 +3074,7 @@ const MqttAdapter = {
       const f = normalizeBoard(raw, cfg);
       if (!f) { onStatus('error', 'MQTT 报文无法映射到测点（检查字段映射）'); return; }
       const live = Object.keys(f.points).filter(k => f.points[k].temp != null).length;
-      onStatus('connected', 'MQTT 实时 · ' + t + ' · 有效温度点 ' + live + '/12');
+      onStatus('connected', 'MQTT 实时 · ' + t + ' · 有效温度点 ' + live + '/' + POINTS.filter(p=>p.kind==='temp').length);
       this._onFrame(f);
     });
     cli.on('reconnect', () => onStatus('connecting', 'MQTT 断开，正在重连…'));
@@ -2769,7 +3158,7 @@ const ALARM_TESTS = [
   ['氧气偏低', 'G-GA-02', 'O₂ 1.7 %', 'info'],
   ['二氧化碳偏高', 'G-GA-02', 'CO₂ 6.3 %', 'warn'],
   ['乙烯超限', 'G-GA-03', '乙烯 0.14 μL/L', 'high'],
-  ['探头故障', 'T-CR-03', '信号中断', 'info'],
+  ['探头故障', 'T-CR-01', '信号中断', 'info'],
   ['断电', '采集终端', '主电中断 · UPS', 'high'],
   ['开门超时', 'D-01 库门', '开门 6 min', 'warn']
 ];
@@ -3233,7 +3622,7 @@ function setAuto(on){
   state.auto=on;
   if(timer){clearInterval(timer);timer=null}
   if(on)timer=setInterval(doRefresh,state.interval);
-  var _al=document.getElementById('v2AutoLabel'); if(_al){_al.textContent=on?'自动刷新 开':'自动刷新 关';}else{$('btnAuto').textContent=on?'关闭自动刷新':'开启自动刷新';}
+  $('btnAuto').textContent=on?'关闭自动刷新':'开启自动刷新';
   $('btnAuto').classList.toggle('active',on);
   const src=Conn.cfg&&Conn.cfg.dataSource!=='simulation'?'采集硬件数据':'模拟数据';
   $('liveText').textContent=src+' · 自动刷新'+(on?'开启（'+state.interval/1000+'s）':'关闭');
@@ -3241,7 +3630,7 @@ function setAuto(on){
   renderLive();
 }
 function bindEvents(){
-  $('selZone').addEventListener('change',e=>{state.zone=e.target.value;renderAll()});
+  $('selZone').addEventListener('change',e=>{state.zone=(e.target.value==='ALL'||zoneById(e.target.value))?e.target.value:'ALL';renderAll()});
   $('selRange').addEventListener('change',e=>{state.range=e.target.value;renderCharts();renderKPI()});
   $('selBatch').addEventListener('change',e=>{state.batch=e.target.value;buildSeedFrames();renderAll()});
   $('selEthylene').addEventListener('change',e=>{state.ethylene=e.target.value==='yes';renderAll()});
@@ -3351,7 +3740,7 @@ boot();
       points[p.id]={temp:num(r.v.temp),o2:num(r.v.o2),co2:num(r.v.co2),c2h4:num(r.v.c2h4),vent:num(r.v.vent),
         st:r.st.slice(),sev:sevMax(r.st)};
     });
-    ZONES.forEach(function(z){
+    ZONES.concat([GAS_ZONE]).forEach(function(z){
       var zr=rows.filter(function(r){return r.p.zone===z.id});
       var worst=zr.length?zr.map(function(r){return r.st}).reduce(function(a,b){
         return (sevMax(b)>sevMax(a))?b:a;
@@ -3499,7 +3888,11 @@ window.__loadPrecool3D = function(){
 })();
 
 </script>
-
 <script src="assets/js/app-ui.js"></script>
+<script src="assets/js/pages/overview.js"></script>
+<script src="assets/js/pages/temp.js"></script>
+<script src="assets/js/pages/energy.js"></script>
+<script src="assets/js/pages/gas.js"></script>
+<script src="assets/js/pages/alarm.js"></script>
 </body>
 </html>
