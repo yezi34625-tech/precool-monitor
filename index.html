@@ -2939,10 +2939,12 @@ const MqttWsAdapter={
       return false;
     }
     try{
-      const client=window.mqtt.connect(wsUrl(cfg));
+      const broker=cfg.mqttBroker||'wss://broker.emqx.io:8084/mqtt';
+      const topic=cfg.mqttTopic||'precool/yibin-tea-2026/a7f3/YC-LK-01/frame';
+      const client=window.mqtt.connect(broker,{clientId:'web-'+Math.random().toString(16).slice(2),connectTimeout:8000,clean:true});
       this._client=client;
-      client.on('connect',()=>{client.subscribe(cfg.mqttTopic||'precool/+/telemetry');onStatus('connected','MQTT 已连接 · 订阅 '+(cfg.mqttTopic||'precool/+/telemetry'))});
-      client.on('message',(topic,msg)=>{const f=normalizeFrame(msg.toString(),cfg);if(f)onFrame(f)});
+      client.on('connect',()=>{client.subscribe(topic);onStatus('connected','MQTT 已连接 · 订阅 '+topic)});
+      client.on('message',(topic,msg)=>{let f=null;try{if(typeof normalizeBoard==='function')f=normalizeBoard(msg.toString(),cfg)}catch(e){}if(!f)f=normalizeFrame(msg.toString(),cfg);if(f)onFrame(f)});
       client.on('error',e=>onStatus('error','MQTT 错误：'+e.message));
       return true;
     }catch(e){onStatus('error','MQTT 连接失败：'+e.message);return false}
@@ -3260,7 +3262,7 @@ const Conn={
   },
   adapterFor(cfg){
     if(cfg.dataSource==='simulation')return SimulationAdapter;
-    if(cfg.dataSource==='mqtt')return ADAPTERS.mqtt;
+    if(cfg.dataSource==='mqtt')return ADAPTERS.mqttws;
     return ADAPTERS[cfg.protocol]||null;
   },
   use(cfg){
