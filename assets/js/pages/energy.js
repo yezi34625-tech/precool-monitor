@@ -102,19 +102,11 @@
   var PROC_TXT = ['未处理', '处理中', '已处理'];
   var PROC_TONE = ['bad', 'warn', 'ok'];
 
-  /* 能耗台数口径：INA219 实测的是单台风扇能耗，整库共 4 台风扇 → 页面所有能耗读数按 4 台风机合计（总体能耗）
-     = 单台读数 × FAN_COUNT；单台原值保留在 frameEnergy().single 中，用于展示「单台 × 4 台」换算公式 */
-  var FAN_COUNT = (typeof ENERGY_FAN_COUNT === 'number' && ENERGY_FAN_COUNT > 0) ? ENERGY_FAN_COUNT : 4;
   /* 阶段九：图表拾取点与统计表筛选（筛选仅作用于已渲染的演示统计行，不生成新数据） */
   var chartPick = -1, chartPickSig = '';
   function tableFilterDefault() { return { kw: '', from: '', to: '', active: false }; }
   var tableFilter = tableFilterDefault();
   var tableFilterOpen = false;
-  function fanTotal(v) {
-    if (v === null || v === undefined || v === '' || isNaN(Number(v))) return null;
-    return +(Number(v) * FAN_COUNT).toFixed(2);
-  }
-
   /* ---------- 既有数据层访问（只读） ---------- */
   function getState() { try { return state; } catch (e) { return null; } }
   function getRows() { try { return allPointRows() || []; } catch (e) { return []; } }
@@ -139,7 +131,6 @@
 
   /* =========================================================
      能耗帧解析（只认实际字段；缺失为 null，不补 0）
-     口径：单台风扇实测 × 4 台风机 = 4 台合计（总体能耗）；single 保留单台原值
      - 演示/模拟帧：energy.delta(kWh/帧) × 1000 → Wh；energy.cumulative(kWh)
      - 实机帧：raw.ina {ok,w,wh} / raw.energy {power_kw,compressor,duty,cumulative}
        · 分时用电 Wh：有 power_kw 且 energy.delta 存在 → delta×1000；
@@ -149,8 +140,7 @@
   function frameEnergy(f, realFlag) {
     var out = {
       bar: null, powerW: null, cumWh: null, cumKwh: null, compressor: null, duty: null,
-      inaOk: null, relay: null, fan: null, mode: null, device: null, missMeter: false, valid: false,
-      single: { powerW: null, bar: null, cumWh: null }
+      inaOk: null, relay: null, fan: null, mode: null, device: null, missMeter: false, valid: false
     };
     if (!f || f.blank) return out;
     var en = f.energy || {};
@@ -163,18 +153,14 @@
     if (isReal) {
       var wIna = (ina.ok && num(ina.w) !== null) ? num(ina.w) : null;
       var wKw = (num(re.power_kw) !== null) ? num(re.power_kw) * 1000 : null;
-      var wSingle = wIna !== null ? wIna : wKw;
+      out.powerW = wIna !== null ? wIna : wKw;
       var whIna = (ina.ok && num(ina.wh) !== null) ? num(ina.wh) : null;
       var cumK = (num(en.cumulative) !== null) ? num(en.cumulative) : (num(re.cumulative) !== null ? num(re.cumulative) : null);
-      var cumSingle = whIna !== null ? whIna : (cumK !== null ? +(cumK * 1000).toFixed(2) : null);
-      var barSingle = null;
-      if (num(re.power_kw) !== null && dKwh !== null) barSingle = +(dKwh * 1000).toFixed(2);
-      else if (wIna !== null) barSingle = +(wIna * 0.25).toFixed(2);
-      out.single = { powerW: wSingle, bar: barSingle, cumWh: cumSingle };
-      out.powerW = fanTotal(wSingle);
       out.cumKwh = cumK;
-      out.cumWh = fanTotal(cumSingle);
-      out.bar = fanTotal(barSingle);
+      out.cumWh = whIna !== null ? whIna : (cumK !== null ? +(cumK * 1000).toFixed(2) : null);
+      if (num(re.power_kw) !== null && dKwh !== null) out.bar = +(dKwh * 1000).toFixed(2);
+      else if (wIna !== null) out.bar = +(wIna * 0.25).toFixed(2);
+      else out.bar = null;
       out.inaOk = !!ina.ok;
       out.compressor = (re.compressor === undefined || re.compressor === null) ? null : String(re.compressor);
       out.duty = num(re.duty);
@@ -185,13 +171,9 @@
       out.missMeter = (out.powerW === null && out.cumWh === null);
       out.valid = true;
     } else {
-      var barS = dKwh !== null ? +(dKwh * 1000).toFixed(2) : null;
-      var cumKwhS = num(en.cumulative);
-      var cumS = cumKwhS !== null ? +(cumKwhS * 1000).toFixed(2) : null;
-      out.single = { powerW: null, bar: barS, cumWh: cumS };
-      out.bar = fanTotal(barS);
-      out.cumKwh = cumKwhS;
-      out.cumWh = fanTotal(cumS);
+      out.bar = dKwh !== null ? +(dKwh * 1000).toFixed(2) : null;
+      out.cumKwh = num(en.cumulative);
+      out.cumWh = out.cumKwh !== null ? +(out.cumKwh * 1000).toFixed(2) : null;
       out.valid = (out.bar !== null) || (out.cumWh !== null);
     }
     return out;
@@ -318,10 +300,10 @@
     var cumTxt = cur.cumWh === null ? '—' : fmtE(cur.cumWh) + ' Wh';
     var meta =
       '当前批次 <b>' + esc(batchId) + '</b><i class="ov-dot-sep"></i>' +
-      '总体能耗 <b>' + cumTxt + '</b><i class="ov-dot-sep"></i>';
+      '整库累计 <b>' + cumTxt + '</b><i class="ov-dot-sep"></i>';
     if (st.real) {
       meta +=
-        '总功率 <b>' + (cur.powerW === null ? '—' : cur.powerW.toFixed(1) + ' W') + '</b><i class="ov-dot-sep"></i>' +
+        '当前功率 <b>' + (cur.powerW === null ? '—' : cur.powerW.toFixed(1) + ' W') + '</b><i class="ov-dot-sep"></i>' +
         '压缩机 <b>' + (cur.compressor === 'on' ? '运行中' : (cur.compressor === 'off' ? '已停机' : '—')) + '</b>' +
         (cur.duty !== null ? '<i class="ov-dot-sep"></i>占空比 <b>' + cur.duty + '%</b>' : '') +
         '<i class="ov-dot-sep"></i>';
@@ -369,26 +351,23 @@
     var st = ctx.st, d = ctx.d, s = ctx.s, cur = ctx.cur;
     var tag = st.real ? '实机' : '演示';
 
-    /* KPI1 总体能耗（单台风扇实测 × 4 台风机合计；核心高亮，汉仪正圆 55 简 / 回退字体链） */
-    var cumTag = tag + ' · ' + FAN_COUNT + ' 台风机合计';
+    /* KPI1 整库累计能耗（核心高亮，汉仪正圆 55 简 / 回退字体链） */
     var k1;
     if (cur.cumWh === null) {
       k1 = kpiCard({
-        cls: 'en-kpi-cum is-core', icon: 'bolt', label: '总体能耗', tag: cumTag,
+        cls: 'en-kpi-cum is-core', icon: 'bolt', label: '整库累计能耗', tag: tag,
         value: '—', unit: '未接入',
         sub: '能耗计量未接入 · 不以 0 值代替',
-        subTitle: '总体能耗 = 单台风机读数 × ' + FAN_COUNT + ' 台风机 · 能耗计量未接入 · 不以 0 值代替'
+        subTitle: '能耗计量未接入 · 不以 0 值代替'
       });
     } else {
       var k1sub = st.real
         ? '板端 INA219 / 累计表 · 目标 −25%—30% 待验证'
         : '演示帧累计（非实测）· 目标 −25%—30% 待验证';
-      var singleCumTxt = cur.single && cur.single.cumWh !== null ? fmtE(cur.single.cumWh) : '—';
       k1 = kpiCard({
-        cls: 'en-kpi-cum is-core', icon: 'bolt', label: '总体能耗', tag: cumTag,
+        cls: 'en-kpi-cum is-core', icon: 'bolt', label: '整库累计能耗', tag: tag,
         value: fmtE(cur.cumWh), unit: 'Wh', sub: k1sub,
-        subTitle: '总体能耗 = 单台风机' + (st.real ? ' INA219 实测 ' : '演示帧 ') + singleCumTxt + ' Wh × ' + FAN_COUNT + ' 台风机 = ' + fmtE(cur.cumWh) + ' Wh · ' +
-          (st.real ? '批次累计 · 板端 INA219 / 累计表' : '批次累计 · 演示帧累计（非实测）') + ' · 目标 −25%—30% 待验证'
+        subTitle: (st.real ? '批次累计 · 板端 INA219 / 累计表' : '批次累计 · 演示帧累计（非实测）') + ' · 目标 −25%—30% 待验证'
       });
     }
 
@@ -431,7 +410,7 @@
       var online = !!ina.ok;
       var k4sub;
       if (online) {
-        k4sub = '总功率 <b>' + (cur.powerW === null ? '—' : cur.powerW.toFixed(1) + ' W') + '</b> · 累计 <b>' + (cur.cumWh === null ? '—' : fmtE(cur.cumWh) + ' Wh') + '</b>';
+        k4sub = '当前功率 <b>' + (cur.powerW === null ? '—' : cur.powerW.toFixed(1) + ' W') + '</b> · 累计 <b>' + (cur.cumWh === null ? '—' : fmtE(cur.cumWh) + ' Wh') + '</b>';
       } else {
         k4sub = 'INA219 未上报 · 不以 0 代替 · 可用帧 <b>' + frames + '</b> 帧';
       }
@@ -463,21 +442,13 @@
     if (rng) rng.textContent = cfg.label + ' · ' + cfg.n + ' 帧（' + cfg.step + ' min/帧）';
 
     if (hero) {
-      var singleWh = (cur.single && cur.single.cumWh !== null && cur.single.cumWh !== undefined) ? cur.single.cumWh : null;
-      var formula = isNa
-        ? ('总体能耗 = 单台风机读数 × ' + FAN_COUNT + ' 台风机（单台读数未接入）')
-        : ('单台 ' + fmtE(singleWh) + ' Wh × ' + FAN_COUNT + ' 台风机');
-      var formulaTitle = isNa
-        ? ('总体能耗 = 单台风机读数 × ' + FAN_COUNT + ' 台风机 · 当前单台读数未接入，不以 0 代替')
-        : ('总体能耗 = 单台风机' + (st.real ? ' INA219 实测 ' : '演示帧 ') + fmtE(singleWh) + ' Wh × ' + FAN_COUNT + ' 台风机 = ' + fmtE(cur.cumWh) + ' Wh');
       hero.innerHTML =
-        '<div class="en-core-k">' + icon('bolt') + '<span class="en-core-label">总体能耗</span><span class="en-core-fan">' + FAN_COUNT + ' 台风机合计</span><em class="en-core-k-en">TOTAL ENERGY</em></div>' +
-        '<div class="en-core-valline" title="' + esc(formulaTitle) + '"><b class="en-core-val' + (isNa ? ' is-na' : '') + '">' + (isNa ? '—' : fmtE(cur.cumWh)) + '</b><span class="en-core-unit">' + (isNa ? '未接入' : 'Wh') + '</span></div>' +
-        '<div class="en-core-formula" title="' + esc(formulaTitle) + '">' + esc(formula) + '</div>' +
-        '<div class="en-core-sub" title="' + esc('总体能耗（' + FAN_COUNT + ' 台风机合计）· ' + (st.real ? '板端 INA219 / 累计表' : '演示帧累计（非实测）') + ' · 目标 −25%—30% 待验证') + '">' + (st.real ? '板端 INA219 / 累计表' : '演示帧累计（非实测）') + ' · 目标 −25%—30% <span class="ov-tag tone-cal">待验证</span></div>' +
+        '<div class="en-core-k">' + icon('bolt') + '<span class="en-core-label">整库累计能耗</span><em class="en-core-k-en">CUMULATIVE ENERGY</em></div>' +
+        '<div class="en-core-valline"><b class="en-core-val' + (isNa ? ' is-na' : '') + '">' + (isNa ? '—' : fmtE(cur.cumWh)) + '</b><span class="en-core-unit">' + (isNa ? '未接入' : 'Wh') + '</span></div>' +
+        '<div class="en-core-sub" title="整库批次累计 · ' + (st.real ? '板端 INA219 / 累计表' : '演示帧累计（非实测）') + ' · 目标 −25%—30% 待验证">' + (st.real ? '板端 INA219 / 累计表' : '演示帧累计（非实测）') + ' · 目标 −25%—30% <span class="ov-tag tone-cal">待验证</span></div>' +
         '<div class="en-core-stats">' +
-          '<div class="en-cstat" title="最新一帧的分时用电量（Wh，4 台风机合计）"><span>最新分时</span><b>' + (lastBar === null ? '—' : fmtE(lastBar)) + '<i>Wh</i></b></div>' +
-          '<div class="en-cstat" title="区间内最大单帧分时用电（Wh，4 台风机合计）"><span>区间峰值</span><b>' + (s.peak ? fmtE(s.peak.v) : '—') + '<i>Wh</i></b></div>' +
+          '<div class="en-cstat" title="最新一帧的分时用电量（Wh）"><span>最新分时</span><b>' + (lastBar === null ? '—' : fmtE(lastBar)) + '<i>Wh</i></b></div>' +
+          '<div class="en-cstat" title="区间内最大单帧分时用电（Wh）"><span>区间峰值</span><b>' + (s.peak ? fmtE(s.peak.v) : '—') + '<i>Wh</i></b></div>' +
           '<div class="en-cstat" title="区间内有效分时用电帧 / 总帧数"><span>有效帧</span><b>' + s.count + '<i>/' + cfg.n + '</i></b></div>' +
         '</div>';
     }
@@ -526,7 +497,6 @@
       }
       note.title = '横纵切换：纵轴时间（最新在上）× 横轴分时用电 Wh · 显示最近 ' + shown + ' / ' + cfg.n + ' 帧 · 峰值柱橙色标记 · 悬停查看时刻 / 用电 / 累计' +
         (s.peak && !peakShown ? (' · 区间峰值帧 ' + d.full[s.peak.i] + ' ' + fmtE(s.peak.v) + ' Wh 早于当前显示窗口') : '') +
-        ' · 每次读数已按 ' + FAN_COUNT + ' 台风机合计（总体能耗 = 单台风机实测 × ' + FAN_COUNT + ' 台风机）' +
         ' · ' + (st.real ? ('实机有效帧 ' + d.validCount + ' 帧') : '演示/模拟帧（非实测）');
     }
   }
@@ -642,7 +612,7 @@
         '<div class="ov-tip-t">' + esc(d.full[idx] || d.labels[idx] || '') + '</div>' +
         '<div class="ov-tip-r"><i style="background:#60A5FA"></i><span>分时用电</span><b>' + (d.bars[idx] === null || d.bars[idx] === undefined ? '—' : fmtE(d.bars[idx]) + ' Wh') + '</b></div>' +
         '<div class="ov-tip-r"><i style="background:#0FA79B"></i><span>累计增量</span><b>' + (d.cum[idx] === null ? '—' : fmtE(d.cum[idx]) + ' Wh') + '</b></div>' +
-        (d.real ? '<div class="ov-tip-r"><i style="background:#94A3B8"></i><span>总功率 / 累计表</span><b>' + (d.powers[idx] === null || d.powers[idx] === undefined ? '—' : d.powers[idx].toFixed(1) + ' W') + '</b></div>' : '') +
+        (d.real ? '<div class="ov-tip-r"><i style="background:#94A3B8"></i><span>功率 / 累计表</span><b>' + (d.powers[idx] === null || d.powers[idx] === undefined ? '—' : d.powers[idx].toFixed(1) + ' W') + '</b></div>' : '') +
         (pickIdx >= 0 ? '<div class="ov-tip-pick">已拾取数据点 · 按 Esc 取消</div>' : '');
       tip.setAttribute('data-idx', String(idx));
       tip.style.display = 'block';
@@ -722,7 +692,7 @@
       lh += '<div class="ov-now">' +
         '<span class="ov-now-item"><span class="ov-now-k">最新分时</span><b class="ov-num">' + (lastBar === null ? '—' : fmtE(lastBar)) + '</b><span class="ov-now-u">Wh</span></span>' +
         '<span class="ov-now-item"><span class="ov-now-k">累计增量</span><b class="ov-num">' + (lastCum === null ? '—' : fmtE(lastCum)) + '</b><span class="ov-now-u">Wh</span></span>' +
-        (st.real ? '<span class="ov-now-item"><span class="ov-now-k">总功率</span><b class="ov-num">' + (cur.powerW === null ? '—' : cur.powerW.toFixed(1)) + '</b><span class="ov-now-u">W</span></span>' : '') +
+        (st.real ? '<span class="ov-now-item"><span class="ov-now-k">当前功率</span><b class="ov-num">' + (cur.powerW === null ? '—' : cur.powerW.toFixed(1)) + '</b><span class="ov-now-u">W</span></span>' : '') +
         '</div>';
       legend.innerHTML = lh;
     }
@@ -739,7 +709,7 @@
       note.textContent = bits.join(' · ');
       note.title = '范围：' + cfg.label + ' · ' + cfg.n + ' 帧（' + cfg.step + ' min/帧） · ' +
         (st.real ? ('实机有效帧 ' + d.validCount + ' 帧' + (d.validCount < cfg.n ? '（会话跨度不足 ' + cfg.n + ' 帧，未覆盖时段留空）' : '')) : '演示/模拟曲线（非实测）') +
-        ' · 分时用电=各帧用电量(Wh)，累计增量=相对区间首帧累计表差值(Wh) · 全部读数按 ' + FAN_COUNT + ' 台风机合计（单台实测 × ' + FAN_COUNT + '）· 目标 −25%—30% 待试点验证';
+        ' · 分时用电=各帧用电量(Wh)，累计增量=相对区间首帧累计表差值(Wh) · 目标 −25%—30% 待试点验证';
     }
 
     var host = byId('enTrendChart'); if (!host) return;
@@ -949,7 +919,7 @@
         var txt = '较上一帧 ' + parts.length + ' 处：' + parts.join(' · ');
         nEl.innerHTML = '<span class="en-nt-k">能耗动态</span>' + esc(txt);
       }
-      nEl.title = nEl.textContent + ' · 能耗读数已按 ' + FAN_COUNT + ' 台风机合计';
+      nEl.title = nEl.textContent;
     }
   }
 
@@ -971,7 +941,7 @@
   function emptyHTML(title, text) {
     return '<div class="ov-empty en-empty"><span class="ov-empty-ico">' + icon('plug') + '</span><b>' + esc(title) + '</b><span>' + esc(text) + '</span></div>';
   }
-  var NO_SPLIT_TXT = '板端仅提供 INA219 单台风扇电量（页面已按 4 台风机合计），未提供分设备 / 分单库用电计量；不以估算值代替。';
+  var NO_SPLIT_TXT = '板端仅提供整库 INA219 单点电量，未提供分设备 / 分单库用电计量；不以估算值代替。';
 
   function renderRank(ctx) {
     var st = ctx.st;
@@ -1206,7 +1176,7 @@
       if (st.real) {
         emp.style.display = '';
         emp.innerHTML = '<span class="ov-empty-ico">' + icon('meter') + '</span><b>实机模式：统计明细已折叠</b>' +
-          '<span>板端仅提供 INA219 单台风扇实测，页面已按 4 台风机合计显示（当前功率、累计电量、压缩机、运行占空比见上方汇总）；未提供按日 / 按批次 / 按单库历史汇总，不生成估算明细行。</span>';
+          '<span>板端仅提供 INA219 / 累计表单点实测（当前功率、累计电量、压缩机、运行占空比见上方汇总）；未提供按日 / 按批次 / 按单库历史汇总，不生成估算明细行。</span>';
       } else {
         emp.style.display = 'none';
         emp.innerHTML = '';
