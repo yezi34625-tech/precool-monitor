@@ -1095,7 +1095,7 @@
     var mspr = mvals.length > 1 ? r1(Math.max.apply(null, mvals) - Math.min.apply(null, mvals)) : null;
     var note = byId('tpTableNote');
     if (note) {
-      note.textContent = '口径：' + (z === 'ALL' ? '全库 5 个温湿度测点（库内 4 个 + 库外基准 1 个）' : zoneName(z) + ' 1 个温湿度测点') +
+      note.textContent = '口径：' + (z === 'ALL' ? '库内 4 个分区测点' : zoneName(z) + ' 1 个温湿度测点') +
         '；库内 4 区均值 ' + (mavg === null ? '—' : mavg.toFixed(1) + ' ℃') + ' · 最大温差 ' + (mspr === null ? '—' : mspr.toFixed(1) + ' ℃') +
         '，断线 / 未接入不参与统计；' + (st.real ? '当前为实机数据帧' : '当前为演示读数（非实测）') +
         '；越限持续时长' + (st.real ? '待接入 / 标定，不以演示值代替' : '为演示值（非实测），触发门槛待试点标定') + '。';
