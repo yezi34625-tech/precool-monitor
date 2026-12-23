@@ -87,10 +87,10 @@
       ]
     },
     energy: {
-      en: 'ENERGY', title: '能耗分析', desc: '整库总体能耗与设备用电分析：按 4 台风机合计（单台实测 × 4），展示累计电量、历史趋势与统计口径。',
+      en: 'ENERGY', title: '能耗分析', desc: '整库能耗与设备用电分析，展示累计电量、历史趋势与统计口径。',
       groups: [
         { title: '整库能耗', icon: 'energy', items: [
-          { label: '总体能耗', desc: '4 台风机合计总体能耗大字 + 横向分时用电条形图', icon: 'energy', focus: '#enCoreCard' },
+          { label: '整库能耗核心', desc: '累计电量大字 + 横向分时用电条形图', icon: 'energy', focus: '#enCoreCard' },
           { label: '历史能耗趋势', desc: '分时用电柱与累计增量曲线（时间范围切换）', icon: 'trend', focus: '#enTrendCard' },
           { label: '能耗构成环形图', desc: '各单库用电占比与悬停明细', icon: 'percent', focus: '#enDonutCard' },
           { label: '能耗统计明细', desc: '按日 / 按批次 / 按单库汇总表', icon: 'table', focus: '#enTableCard' }

@@ -1121,10 +1121,10 @@ tbody tr:hover td{background:#F2F7FE}
     <div id="enBanner" class="ov-banner en-banner" data-level="ok"></div>
     <div id="enKpis" class="ov-kpis en-kpis"></div>
     <div class="en-main">
-      <section class="card ov-card en-card en-core" id="enCoreCard" aria-label="总体能耗核心展示">
+      <section class="card ov-card en-card en-core" id="enCoreCard" aria-label="整库能耗核心展示">
         <div class="ov-card-head en-core-head">
-          <div class="ov-title"><h3>总体能耗</h3><span class="ov-en">ENERGY CORE</span></div>
-          <div class="ov-head-right"><span class="ov-tag tone-cal en-core-flag">4 台风机合计 · 横纵切换</span><span class="ov-head-count" id="enCoreRange"></span></div>
+          <div class="ov-title"><h3>整库能耗</h3><span class="ov-en">ENERGY CORE</span></div>
+          <div class="ov-head-right"><span class="ov-tag tone-cal en-core-flag">核心指标 · 横纵切换</span><span class="ov-head-count" id="enCoreRange"></span></div>
         </div>
         <div class="en-core-body">
           <div class="en-core-hero" id="enCoreHero"></div>
@@ -1192,7 +1192,7 @@ tbody tr:hover td{background:#F2F7FE}
             <button type="button" data-en-mode="batch" title="按批次汇总">按批次</button>
             <button type="button" data-en-mode="unit" title="按单库汇总">按单库</button>
           </div>
-          <span class="ov-tag tone-ok" id="enTableTag">实机 · 单点计量</span>
+          <span class="ov-tag tone-sim" id="enTableTag">演示统计</span>
         </div>
       </div>
       <div class="en-table-body">
@@ -2132,18 +2132,12 @@ function fmtWh(wh){
   if(a>=0.001)return v.toFixed(3);
   return v.toFixed(4);
 }
-/* 能耗台数口径：INA219 实测的是单台风扇能耗，整库共 4 台风扇 → 页面按 4 台合计（总体能耗）展示：单台读数 × 4 */
-const ENERGY_FAN_COUNT=4;
-function fanEnergyTotal(v){
-  if(v===null||v===undefined||v===''||isNaN(Number(v)))return null;
-  return +(Number(v)*ENERGY_FAN_COUNT).toFixed(2);
-}
 function energySeries(cfg){
   const arr=frameSlice(cfg);
   const base=arr.length&&arr[0].energy?arr[0].energy.cumulative:0;
-  // 数据帧里的能耗单位是 kWh，界面统一换算成 Wh 显示，并按 4 台风机合计
-  const bars=arr.map(f=>f.energy?fanEnergyTotal(Number(f.energy.delta||0)*1000):0);
-  const cum=arr.map(f=>f.energy?fanEnergyTotal((Number(f.energy.cumulative)-Number(base))*1000):0);
+  // 数据帧里的能耗单位是 kWh，界面统一换算成 Wh 显示
+  const bars=arr.map(f=>f.energy?+(Number(f.energy.delta||0)*1000).toFixed(2):0);
+  const cum=arr.map(f=>f.energy?+((Number(f.energy.cumulative)-Number(base))*1000).toFixed(2):0);
   return {bars,cum};
 }
 
@@ -2261,8 +2255,8 @@ function renderKPI(){
   $('kpiBatchSub').innerHTML=esc(b.name)+' · '+b.tons.toFixed(1)+' t '+(state.real?TAG.thr:TAG.demo);
   const enRaw=(state.frame&&state.frame.energy)?state.frame.energy.cumulative:null;
   const en=(enRaw===null||enRaw===undefined||isNaN(Number(enRaw)))?null:Number(enRaw);
-  $('kpiEnergy').innerHTML=en===null?'<span style="color:var(--t40)">—</span><span class="u"> 未接入</span>':fmtWh(en*1000*ENERGY_FAN_COUNT)+'<span class="u"> Wh</span>';
-  $('kpiEnergySub').innerHTML=en===null?'能耗计量未接入 · 不以 0 值代替 '+TAG.cal:'批次累计 · 4 台风机合计 · 按 Wh 显示'+(state.real?'（实机 INA219）':'（演示）')+' · 目标节能 25%—30% '+TAG.target;
+  $('kpiEnergy').innerHTML=en===null?'<span style="color:var(--t40)">—</span><span class="u"> 未接入</span>':fmtWh(en*1000)+'<span class="u"> Wh</span>';
+  $('kpiEnergySub').innerHTML=en===null?'能耗计量未接入 · 不以 0 值代替 '+TAG.cal:'批次累计 · 按 Wh 显示'+(state.real?'（实机 INA219）':'（演示）')+' · 目标节能 25%—30% '+TAG.target;
   $('kpiAlarms').textContent=String(active);
   const ac=$('kpiAlarmsCard'); if(ac)ac.classList.toggle('is-alarm',active>0);
   $('kpiAlarmsSub').innerHTML='未处理 <b>'+pending+'</b> · 共 '+state.alarms.length+' 条 '+(state.real?TAG.thr:TAG.demo);
@@ -2530,14 +2524,13 @@ function renderAlarms(){
 function energyData(mode){
   const m=mode||state.energyMode;
   const r=rng(hash('energyTable'+m+state.batch)+state.tick*7);
-  const F=ENERGY_FAN_COUNT; // 用电量 / 单位耗电按 4 台风机合计
   const modes={
     day:{cols:['统计日期','所属库区','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
-      rows:Array.from({length:7},(_,i)=>{const d=new Date(2026,2,3-i);return [fmtDate(d),'1# 移动预冷库',(7.2+r()*3).toFixed(1),((18+r()*9)*F).toFixed(1),((9.1+r()*2)*F).toFixed(1),'目标 −25%—30% '+TAG.target]})},
+      rows:Array.from({length:7},(_,i)=>{const d=new Date(2026,2,3-i);return [fmtDate(d),'1# 移动预冷库',(7.2+r()*3).toFixed(1),(18+r()*9).toFixed(1),(9.1+r()*2).toFixed(1),'目标 −25%—30% '+TAG.target]})},
     batch:{cols:['入库批次','品种 / 等级','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
-      rows:BATCHES.map(b=>[b.id,b.variety,(7.5+r()*3).toFixed(1),((22+r()*12)*F).toFixed(1),((9.4+r()*2)*F).toFixed(1),'目标 −25%—30% '+TAG.target])},
+      rows:BATCHES.map(b=>[b.id,b.variety,(7.5+r()*3).toFixed(1),(22+r()*12).toFixed(1),(9.4+r()*2).toFixed(1),'目标 −25%—30% '+TAG.target])},
     unit:{cols:['单库编号','分区配置','运行时长 h','用电量 kWh','单位耗电 kWh/t','基线对比（方案目标）'],
-      rows:['1# 移动预冷库','2# 移动预冷库','3# 移动预冷库','4# 移动预冷库'].map((u,i)=>[u,'四分区 · '+(3+i)+' 气体点',(6.8+r()*4).toFixed(1),((16+r()*14)*F).toFixed(1),((8.7+r()*2.6)*F).toFixed(1),'目标 −25%—30% '+TAG.target])}
+      rows:['1# 移动预冷库','2# 移动预冷库','3# 移动预冷库','4# 移动预冷库'].map((u,i)=>[u,'四分区 · '+(3+i)+' 气体点',(6.8+r()*4).toFixed(1),(16+r()*14).toFixed(1),(8.7+r()*2.6).toFixed(1),'目标 −25%—30% '+TAG.target])}
   };
   return modes[m];
 }
@@ -2552,21 +2545,21 @@ function renderEnergy(){
     const comp=e.compressor==='on'?'运行中':(e.compressor==='off'?'已停机':(e.compressor||'—'));
     const duty=(e.duty==null||isNaN(e.duty))?'—':String(e.duty);
     $('energySum').innerHTML=[
-      ['当前功率',wNow==null?'—':(wNow*ENERGY_FAN_COUNT).toFixed(2)+' W','W · 4 台风机合计（INA219 单台 × 4）'],
-      ['累计电量',whCum==null?'—':fmtWh(whCum*ENERGY_FAN_COUNT)+' Wh','Wh · 4 台风机合计（INA219 单台 × 4）'],
+      ['当前功率',wNow==null?'—':wNow.toFixed(2)+' W','W · INA219 实测'],
+      ['累计电量',whCum==null?'—':fmtWh(whCum)+' Wh','Wh · INA219 实测累计'],
       ['压缩机',comp,'板端实时'],
       ['运行占空比',duty,'% · 板端实时']
     ].map(x=>'<div class="esum"><div class="e-k">'+x[0]+'</div><div class="e-v">'+x[1]+'</div><div class="e-u">'+x[2]+'</div></div>').join('');
     if(seg)seg.style.display='none';
     if(tbl)tbl.style.display='none';
     if(tags)tags.querySelector('.tag-demo')?tags.querySelector('.tag-demo').style.display='none':0;
-    if(note)note.innerHTML='当前为<b>现场采集硬件</b>：功率、压缩机状态、占空比与累计电量来自板端 <span class="mono">INA219</span> 单台风扇实测经 MQTT 实时上报，页面已按 <b>4 台风机合计</b>（单台 × 4）显示；电量按 <b>Wh</b> 显示累计值。板端未提供按日 / 按批次 / 按单库的历史汇总，统计表已折叠。';
+    if(note)note.innerHTML='当前为<b>现场采集硬件</b>：功率、压缩机状态、占空比与累计电量来自板端 <span class="mono">INA219</span> 实测经 MQTT 实时上报，电量按 <b>Wh</b> 显示累计值。板端未提供按日 / 按批次 / 按单库的历史汇总，统计表已折叠。';
     return;
   }
   if(seg)seg.style.display='';
   if(tbl)tbl.style.display='';
   if(tags){const t=tags.querySelector('.tag-demo');if(t)t.style.display='';}
-  if(note)note.innerHTML='能耗统计按日、按批次、按单库汇总（用电量与单位耗电按 <b>4 台风机合计</b>），可直接对应电费；方案要求每批次预冷结束自动生成过程记录（各分区温度曲线、气体浓度曲线、超限次数、运行时长与单位耗电）。表中"基线对比"为方案预期目标，<b>非实测节能率</b>。';
+  if(note)note.innerHTML='能耗统计按日、按批次、按单库汇总，可直接对应电费；方案要求每批次预冷结束自动生成过程记录（各分区温度曲线、气体浓度曲线、超限次数、运行时长与单位耗电）。表中"基线对比"为方案预期目标，<b>非实测节能率</b>。';
   seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-mode')===state.energyMode));
   const d=energyData();
   const total=d.rows.reduce((a,row)=>a+Number(row[3]),0);

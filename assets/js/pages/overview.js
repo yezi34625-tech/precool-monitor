@@ -49,15 +49,6 @@
     try { if (typeof fmtWh === 'function') return fmtWh(wh); } catch (e) {}
     return Number(wh).toFixed(1);
   }
-  /* 能耗台数口径：INA219 实测单台风扇能耗，整库 4 台风机 → 整库/总体能耗按 4 台合计（单台 × 4） */
-  function energyFanCount() {
-    try { if (typeof ENERGY_FAN_COUNT === 'number' && ENERGY_FAN_COUNT > 0) return ENERGY_FAN_COUNT; } catch (e) {}
-    return 4;
-  }
-  function fanEnergyWh(kwh) {
-    var v = num(kwh);
-    return v === null ? null : v * 1000 * energyFanCount();
-  }
 
   /* ---------- 内联线性图标 ---------- */
   var ICON = {
@@ -239,8 +230,8 @@
       energyTxt = '—'; energyUnit = '未接入';
       energySub = '能耗计量（INA219）未接入 · 不以 0 值代替';
     } else {
-      energyTxt = fmtWhSafe(fanEnergyWh(en)); energyUnit = 'Wh';
-      energySub = energyFanCount() + ' 台风机合计 · ' + (st.real ? '实机 INA219' : '演示数据') + ' · 目标 −25%～30%（待验证）';
+      energyTxt = fmtWhSafe(en * 1000); energyUnit = 'Wh';
+      energySub = '批次累计 · ' + (st.real ? '实机 INA219' : '演示数据') + ' · 目标 −25%～30%（待验证）';
     }
 
     var alarms = st.alarms || [];
@@ -612,8 +603,8 @@
     var en = num(st.frame && st.frame.energy ? st.frame.energy.cumulative : null);
     var eTone, eTxt, eSub;
     if (en === null) { eTone = 'off'; eTxt = '未接入'; eSub = 'INA219 计量模块未上报 · 不以 0 代替'; }
-    else if (!st.real) { eTone = 'sim'; eTxt = '演示值'; eSub = '累计 ' + fmtWhSafe(fanEnergyWh(en)) + ' Wh · 模拟数据源生成'; }
-    else { eTone = 'ok'; eTxt = '在线'; eSub = '累计 ' + fmtWhSafe(fanEnergyWh(en)) + ' Wh · INA219 实机'; }
+    else if (!st.real) { eTone = 'sim'; eTxt = '演示值'; eSub = '累计 ' + fmtWhSafe(en * 1000) + ' Wh · 模拟数据源生成'; }
+    else { eTone = 'ok'; eTxt = '在线'; eSub = '累计 ' + fmtWhSafe(en * 1000) + ' Wh · INA219 实机'; }
 
     /* 摄像头（沿用原 initCam / MQTT 通道状态） */
     var camEl = byId('camState');
