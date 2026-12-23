@@ -158,8 +158,10 @@
       var cumK = (num(en.cumulative) !== null) ? num(en.cumulative) : (num(re.cumulative) !== null ? num(re.cumulative) : null);
       out.cumKwh = cumK;
       out.cumWh = whIna !== null ? whIna : (cumK !== null ? +(cumK * 1000).toFixed(2) : null);
-      if (num(re.power_kw) !== null && dKwh !== null) out.bar = +(dKwh * 1000).toFixed(2);
-      else if (wIna !== null) out.bar = +(wIna * 0.25).toFixed(2);
+      /* 优先用 INA219 原始功率 w×0.25h（板端 power_kw 仅 3 位小数，小功率会被截成 0.000） */
+      if (wIna !== null) out.bar = +(wIna * 0.25).toFixed(2);
+      else if (wKw !== null) out.bar = +(wKw * 0.25).toFixed(2);
+      else if (dKwh !== null) out.bar = +(dKwh * 1000).toFixed(2);
       else out.bar = null;
       out.inaOk = !!ina.ok;
       out.compressor = (re.compressor === undefined || re.compressor === null) ? null : String(re.compressor);

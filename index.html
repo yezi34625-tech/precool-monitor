@@ -2892,6 +2892,21 @@ function simFrame(t,ts){
     simulated:true
   };
 }
+/* 演示模式的「实时」帧：累计电量按帧累加，不能每帧归零。
+   起点续接种子末帧 / 上一帧的累计值，并把同一增量同步进 raw.ina.wh 与 raw.energy.cumulative。 */
+let simLiveCumKwh=null;
+function nextSimLiveFrame(){
+  const f=simFrame(state.frameIndex++,new Date());
+  if(simLiveCumKwh===null){
+    const pf=state.frame;
+    simLiveCumKwh=(pf&&pf.energy&&pf.energy.cumulative!=null&&!pf.real)?Number(pf.energy.cumulative):0.002;
+  }
+  simLiveCumKwh=+(simLiveCumKwh+(Number(f.energy.delta)||0)).toFixed(6);
+  f.energy.cumulative=simLiveCumKwh;
+  if(f.raw&&f.raw.energy)f.raw.energy.cumulative=simLiveCumKwh;
+  if(f.raw&&f.raw.ina)f.raw.ina.wh=+(simLiveCumKwh*1000).toFixed(3);
+  return f;
+}
 function baseUrl(cfg){return (cfg.useTls?'https://':'http://')+cfg.host+':'+cfg.port}
 function wsUrl(cfg){return (cfg.useTls?'wss://':'ws://')+cfg.host+':'+cfg.port+(cfg.wsPath||'/ws')}
 function authHeaders(cfg){return cfg.token?{'Authorization':'Bearer '+cfg.token}:{}}
@@ -2899,7 +2914,7 @@ function authHeaders(cfg){return cfg.token?{'Authorization':'Bearer '+cfg.token}
 const SimulationAdapter={
   name:'simulation',
   connect(cfg,onFrame,onStatus){this._onStatus=onStatus;onStatus('simulation','模拟数据源已启用 · 未接入真实硬件 · 全部读数为演示数据');return true},
-  poll(onFrame){if(onFrame)onFrame(simFrame(state.frameIndex++,new Date()))},
+  poll(onFrame){if(onFrame)onFrame(nextSimLiveFrame())},
   disconnect(){},
   test(){return {ok:true,msg:'模拟数据源可用（非真实硬件）'}}
 };
@@ -3007,12 +3022,22 @@ function normalizeBoard(raw, cfg){
   // 板上 ts 是 uptime（秒），不作为墙上时间；用本机时间对齐。
   const batch = (o.batch && o.batch.id) ? o.batch.id : (typeof o.batch === 'string' ? o.batch : (state.batch || ''));
   const en = o.energy || {};
-  const pw = Number(en.powerKw != null ? en.powerKw : (en.power_kw != null ? en.power_kw : 0)) || 0;
-  const cum = (en.cumulative != null) ? Number(en.cumulative) : null;
+  const inaRaw = o.ina || {};
+  const inaGood = (inaRaw.ok === true && inaRaw.w != null && isFinite(Number(inaRaw.w)));
+  /* 实机口径：优先用 INA219 原始量 w / wh（分辨率 0.01 W / 0.001 Wh）。
+     板端 energy.power_kw 只保留 3 位小数、cumulative 4 位小数，小功率时会被截成 0.000 / 0.0000 → 页面显示 0。 */
+  const pwKw = Number(en.powerKw != null ? en.powerKw : (en.power_kw != null ? en.power_kw : 0)) || 0;
+  const pw = inaGood ? Number(inaRaw.w) / 1000 : pwKw;
+  let cum = (en.cumulative != null) ? Number(en.cumulative) : null;
+  if (inaRaw.ok === true && inaRaw.wh != null && isFinite(Number(inaRaw.wh))) {
+    const whK = Number(inaRaw.wh) / 1000;
+    if (cum === null || whK > cum) cum = whK;
+  }
   return {
     ts: new Date(), batch: batch, source: 'http', real: true, simulated: false,
     points: pts,
-    energy: { delta: +(pw * 0.25).toFixed(2), cumulative: cum },
+    /* delta 单位为 kWh/帧；0.5 W 风扇 × 0.25 h = 0.000125 kWh，保留 2 位小数会被截成 0.00 */
+    energy: { delta: +(pw * 0.25).toFixed(6), cumulative: cum },
     raw: o
   };
 }
@@ -3331,6 +3356,7 @@ Object.assign(state,{
   source:'simulation',connStatus:'disconnected',connText:'未连接 · 当前为模拟/演示数据',simFill:false,simFillKeys:null
 });
 function buildSeedFrames(){
+  simLiveCumKwh=null;
   const N=140,stepMs=15*60000,now=Date.now(),arr=[];
   for(let i=0;i<N;i++){
     const t=i-(N-1);
@@ -3675,7 +3701,7 @@ function resetConnConfig(){
    ========================================================= */
 function doRefresh(){
   if(Conn.cfg&&Conn.cfg.dataSource!=='simulation'){Conn.poll();return}
-  applyFrame(simFrame(state.frameIndex++,new Date()));
+  applyFrame(nextSimLiveFrame());
   const k=$('kpis');if(k){k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash')}
 }
 function setAuto(on){
