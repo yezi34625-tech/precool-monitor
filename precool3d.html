@@ -6026,7 +6026,7 @@ header {
     Z2: { tag: '货物堆芯', lead: '货架中心的货物堆垛。热量最容易积在这里，也是叶温探头最密集的位置。' },
     Z3: { tag: '回风区',   lead: '回风格栅前的吸风段。冷风完成换热后从这里回到冷风机，温度略高于送风区。' },
     Z4: { tag: '库内死角', lead: '靠门一侧的滞流角。气流绕不到、换热最慢，温度通常比库内均值高 0.4 ℃ 以上；温湿度取自五合一气体传感器。' },
-    Z6: { tag: '气体监测区', lead: '库体上部的取气口。茶叶呼吸会消耗氧气、放出二氧化碳与乙烯，需要按浓度换气。' }
+    Z6: { tag: '气体监测区', lead: '库体上部的取气口，21VOC 空气质量模块实时监测 VOC、甲醛与等效二氧化碳（eCO₂）。' }
   };
 
   /* ------------------------------------------------------------ 部件词条
@@ -6116,14 +6116,14 @@ header {
   ];
 
   /* ------------------------------------------------------------ KPI 演示值
-   * 全部标注「演示数据」，来源与板载页对齐后再替换。 */
+   * 贴近实机当前读数（Z1–Z4 约 23–25 ℃，21VOC 的 VOC/eCO₂），全部标注「演示数据」。 */
   var KPI = [
-    { k: 'room', label: '库内均温', v: '4.9', u: '℃', cls: 'ok' },
-    { k: 'sa',   label: '送风口区', v: '4.4', u: '℃' },
-    { k: 'cr',   label: '货物堆芯', v: '5.1', u: '℃' },
-    { k: 'dc',   label: '库内死角', v: '5.3', u: '℃', cls: 'warn' },
-    { k: 'o2',   label: 'O₂',      v: '3.4', u: '%' },
-    { k: 'co2',  label: 'CO₂',     v: '4.1', u: '%' }
+    { k: 'room', label: '库内均温', v: '23.6', u: '℃' },
+    { k: 'sa',   label: '送风口区', v: '22.8', u: '℃' },
+    { k: 'cr',   label: '货物堆芯', v: '24.1', u: '℃' },
+    { k: 'dc',   label: '库内死角', v: '24.4', u: '℃' },
+    { k: 'voc',  label: 'VOC',     v: '4',   u: 'μg/m³' },
+    { k: 'eco2', label: 'eCO₂',    v: '357', u: 'ppm' }
   ];
 
   global.M3DATA = {
@@ -7211,17 +7211,22 @@ header {
         if (lp) {
           var isNull = function (x) { return x === null || x === undefined || isNaN(Number(x)); };
           if (p.kind === 'gas') {
-            val = (isNull(lp.o2) ? '—' : Number(lp.o2).toFixed(1) + '% O₂') +
-              (isNull(lp.co2) ? '' : ' · ' + Number(lp.co2).toFixed(1) + '% CO₂') +
-              (isNull(lp.c2h4) ? '' : ' · ' + Number(lp.c2h4).toFixed(2) + ' μL/L C₂H₄');
+            val = (isNull(lp.voc) ? '—' : Number(lp.voc).toFixed(0) + ' μg/m³ VOC') +
+              (isNull(lp.hcho) ? '' : ' · ' + Number(lp.hcho).toFixed(0) + ' μg/m³ HCHO') +
+              (isNull(lp.eco2) ? '' : ' · ' + Math.round(Number(lp.eco2)) + ' ppm eCO₂');
+            if (lp.sim) val += '（模拟）';
           } else {
             val = isNull(lp.temp) ? '—' : Number(lp.temp).toFixed(1) + '℃';
+            if (lp.sim) val += '（模拟）';
           }
           warn = (Number(lp.sev) >= 3) ? ' warn' : '';
         } else {
-          if (p.kind === 'gas') val = p.o2 + '% O₂ · ' + p.co2 + '% CO₂ · ' + p.c2h4 + ' μL/L C₂H₄';
-          else val = fmt(4.6 + (i * 0.23), 1) + '℃';
-          warn = p.kind === 'gas' ? (p.co2 > 6 ? ' warn' : '') : '';
+          if (p.kind === 'gas') val = '4 μg/m³ VOC · 1 μg/m³ HCHO · 357 ppm eCO₂';
+          else {
+            var zbase = { Z1: 22.8, Z2: 24.0, Z3: 23.2, Z4: 24.3 }[zone.id] || 23.5;
+            val = fmt(zbase + i * 0.05, 1) + '℃';
+          }
+          warn = '';
         }
         h += '<li><span class="pid">' + p.id + '</span><span>' + p.pos + '</span>' +
           '<span class="pv' + warn + '">' + val + '</span></li>';
@@ -7301,11 +7306,13 @@ header {
     LIVE.kpi = p.kpi || {};
     LIVE.zones = p.zones || {};
     LIVE.points = p.points || {};
+    LIVE.simFill = p.simFill || 0;
     var tag = $('#dataTag');
     if (tag) {
       var who = LIVE.kind === 'mqtt' ? 'MQTT' : '板载';
-      tag.textContent = (LIVE.real ? '实机数据 · ' : '演示数据 · ') + who;
+      tag.textContent = (LIVE.real ? (LIVE.simFill ? '实机+模拟补位 · ' : '实机数据 · ') : '演示数据 · ') + who;
       tag.title = (LIVE.kind === 'mqtt' ? '数据来自公网 MQTT 实时帧' : '数据由板载监控页推送') +
+        (LIVE.real && LIVE.simFill ? ' · 缺项/探头故障部分为贴近实机的模拟补位（非实测）' : '') +
         (LIVE.time ? ' · ' + LIVE.time : '') + (LIVE.batch ? ' · ' + LIVE.batch : '');
     }
     for (var j = 0; j < D.ZONES.length; j++) {
@@ -7366,12 +7373,12 @@ header {
     arr.forEach(function (z) {
       if (z && z.id) byId[String(z.id).toUpperCase()] = z;
     });
-    var g = raw.gas || {};
-    var gz = byId.Z6 || {};
-    var o2 = numOrNull(g.o2 !== undefined && g.o2 !== null ? g.o2 : gz.o2);
-    var co2 = numOrNull(g.co2 !== undefined && g.co2 !== null ? g.co2 : gz.co2);
-    var c2h4 = numOrNull(g.c2h4 !== undefined && g.c2h4 !== null ? g.c2h4 : gz.c2h4);
-    var vent = numOrNull(g.vent !== undefined && g.vent !== null ? g.vent : gz.vent);
+    var vocRaw = raw.voc || {};
+    var vocOk = !!(vocRaw && vocRaw.ok !== false && vocRaw.voc != null);
+    // 贴近实机的演示基线（Z1–Z4 约 23–25 ℃ / 湿度 40% / 21VOC 典型读数）；
+    // 实机帧缺项、探头故障或未上报 VOC 时用它补位并计数，页面徽标显示「实机+模拟补位」
+    var FB = { Z1: 22.8, Z2: 24.0, Z3: 23.2, Z4: 24.3, rh: 40, voc: 4, hcho: 1, eco2: 357 };
+    var filled = 0;
     var zones = {}, points = {};
     var zmap = {
       Z1: ['T-SA-01'], Z2: ['T-CR-01'], Z3: ['T-RA-01'], Z4: ['T-DC-01']
@@ -7381,45 +7388,47 @@ header {
     for (var zid in zmap) {
       var z = byId[zid] || {};
       var t = numOrNull(z.temp);
+      var rh = numOrNull(z.hum);
+      var simT = false, simRh = false;
+      if (t === null) { t = FB[zid]; simT = true; filled++; }
+      if (rh === null) { rh = FB.rh; simRh = true; filled++; }
       var sev = liveTempSev(t, zid);
-      var label = t === null ? '未接入' : (sev === 1 ? '偏低' : sev === 2 ? '轻度偏高' : sev >= 4 ? '明显偏高' : '达标');
-      zones[zid] = { temp: t, color: t === null ? '#7C8B9D' : liveSevColor(sev), label: label };
-      if (t !== null) tvals[zid] = t;
+      var label = sev === 1 ? '偏低' : sev === 2 ? '轻度偏高' : sev >= 4 ? '明显偏高' : '达标';
+      zones[zid] = { temp: t, color: liveSevColor(sev), label: label, sim: (simT || simRh) };
+      tvals[zid] = t;
       for (var i = 0; i < zmap[zid].length; i++) {
-        points[zmap[zid][i]] = { temp: t, rh: numOrNull(z.hum), sev: sev };
+        points[zmap[zid][i]] = { temp: t, rh: rh, sev: sev, sim: (simT || simRh) };
       }
-      if (t !== null) { sum += t * weights[zid]; n += weights[zid]; }
+      sum += t * weights[zid]; n += weights[zid];
     }
-    // 气体区：与板载 normalizeBoard 一致——气体值只落在 G-GA-01
-    var gasSeverity = 0, gasLabel = '未接入';
-    var flags = [];
-    if (o2 !== null && o2 < 2) flags.push(['氧气偏低', 3]);
-    if (o2 !== null && o2 > 10) flags.push(['氧气偏高', 2]);
-    if (co2 !== null && co2 > 5) flags.push(['二氧化碳偏高', 3]);
-    if (c2h4 !== null && c2h4 > 0.1) flags.push(['乙烯超限', 4]);
-    if (flags.length) {
-      // 取最严重的
-      var best = flags[0];
-      for (var f = 1; f < flags.length; f++) if (flags[f][1] > best[1]) best = flags[f];
-      gasSeverity = best[1]; gasLabel = best[0];
-    } else if (o2 !== null || co2 !== null) {
-      gasSeverity = 0; gasLabel = '正常';
-    }
-    zones.Z6 = { temp: null, color: (o2 !== null || co2 !== null) ? liveSevColor(gasSeverity) : '#7C8B9D', label: gasLabel };
-    points['G-GA-01'] = { o2: o2, co2: co2, c2h4: c2h4, sev: gasSeverity };
-    points['G-GA-02'] = { o2: null, co2: null, c2h4: null, sev: 0 };
-    points['G-GA-03'] = { o2: null, co2: null, c2h4: null, sev: 0 };
+    // 气体监测区（Z6）：实际硬件为 21VOC 空气质量模块 → VOC / HCHO / eCO₂
+    var voc = vocOk ? numOrNull(vocRaw.voc) : null;
+    var hcho = vocOk ? numOrNull(vocRaw.hcho) : null;
+    var eco2 = vocOk ? numOrNull(vocRaw.eco2) : null;
+    var gasSim = false;
+    if (voc === null) { voc = FB.voc; gasSim = true; }
+    if (hcho === null) { hcho = FB.hcho; gasSim = true; }
+    if (eco2 === null) { eco2 = FB.eco2; gasSim = true; }
+    if (gasSim) filled++;
+    var gasSeverity = 0, gasLabel = '正常';
+    if (hcho > 80 || voc > 600) { gasSeverity = 3; gasLabel = '气体超标'; }
+    else if (eco2 > 1000) { gasSeverity = 2; gasLabel = 'eCO₂偏高'; }
+    zones.Z6 = { temp: null, color: gasSim ? '#7C8B9D' : liveSevColor(gasSeverity), label: gasLabel + (gasSim ? '（演示）' : '') };
+    var gp = { voc: voc, hcho: hcho, eco2: eco2, sev: gasSeverity, sim: gasSim };
+    points['G-GA-01'] = gp;
+    points['G-GA-02'] = gp;
+    points['G-GA-03'] = gp;
     var kpi = {
       room: n ? +(sum / n).toFixed(2) : null,
       sa: tvals.Z1 !== undefined ? tvals.Z1 : null,
       cr: tvals.Z2 !== undefined ? tvals.Z2 : null,
       dc: tvals.Z4 !== undefined ? tvals.Z4 : null,
-      o2: o2, co2: co2
+      voc: voc, eco2: eco2
     };
     var batch = raw.batch && raw.batch.id ? raw.batch.id : (typeof raw.batch === 'string' ? raw.batch : '');
     var now = new Date();
     var hh = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + ':' + ('0' + now.getSeconds()).slice(-2);
-    return { real: true, source: 'mqtt', kind: 'mqtt', time: hh, batch: batch, kpi: kpi, zones: zones, points: points };
+    return { real: true, source: 'mqtt', kind: 'mqtt', time: hh, batch: batch, kpi: kpi, zones: zones, points: points, simFill: filled };
   }
   function feedMqttFrame(raw) {
     var live = mqttFrameToLive(raw);
@@ -8739,21 +8748,21 @@ header {
     if (q.live === '1') {
       applyLiveData({
         real: false, source: 'simulation', time: '12:00:00', batch: 'PC-TEST',
-        kpi: { room: 5.6, sa: 4.9, cr: 6.1, dc: 6.8, o2: 2.7, co2: 5.9 },
+        kpi: { room: 23.7, sa: 22.9, cr: 24.2, dc: 24.5, voc: 4, eco2: 357 },
         zones: {
-          Z1: { temp: 4.9, color: '#8A5A00', label: '轻度偏高' },
-          Z2: { temp: 6.1, color: '#D9534F', label: '明显偏高' },
-          Z3: { temp: 4.2, color: '#2E7BE0', label: '达标' },
-          Z4: { temp: 6.8, color: '#D9534F', label: '明显偏高' },
-          Z6: { temp: null, color: '#D9534F', label: '二氧化碳偏高' }
+          Z1: { temp: 22.9, color: '#D9534F', label: '明显偏高' },
+          Z2: { temp: 24.2, color: '#D9534F', label: '明显偏高' },
+          Z3: { temp: 23.3, color: '#D9534F', label: '明显偏高' },
+          Z4: { temp: 24.5, color: '#D9534F', label: '明显偏高' },
+          Z6: { temp: null, color: '#2E7BE0', label: '正常' }
         },
         points: {
-          'T-SA-01': { temp: 4.8, sev: 2 },
-          'T-CR-01': { temp: 5.6, sev: 2 },
-          'T-RA-01': { temp: 4.0, sev: 0 }, 'T-DC-01': { temp: 7.2, sev: 4 },
-          'G-GA-01': { o2: 3.4, co2: 4.1, c2h4: 0.06, sev: 0 },
-          'G-GA-02': { o2: 1.7, co2: 6.3, c2h4: 0.09, sev: 3 },
-          'G-GA-03': { o2: 3.1, co2: 4.6, c2h4: 0.14, sev: 4 }
+          'T-SA-01': { temp: 22.9, sev: 4 },
+          'T-CR-01': { temp: 24.2, sev: 4 },
+          'T-RA-01': { temp: 23.3, sev: 4 }, 'T-DC-01': { temp: 24.5, sev: 4 },
+          'G-GA-01': { voc: 4, hcho: 1, eco2: 357, sev: 0 },
+          'G-GA-02': { voc: 4, hcho: 1, eco2: 357, sev: 0 },
+          'G-GA-03': { voc: 4, hcho: 1, eco2: 357, sev: 0 }
         }
       });
     }

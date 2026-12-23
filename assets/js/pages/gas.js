@@ -7,7 +7,7 @@
    - 数据全部来自现有 state / allPointRows / POINTS / GAS_ZONE /
      gasSeries / rangeCfg / pointStatuses / frameSlice / SEVERITY 等
      既有数据层，只读复用，不虚构、不补 0；空值显示「— / 未接入」，
-     VOC 仅在实机 raw.voc 有效时显示数值（演示模式如实显示「— 演示」）
+     VOC 在 raw.voc 有效时显示数值（演示模式为贴近实机的 21VOC 模拟基线，实机缺项时为「模拟补位」）
    - 旧 #gasCard / #vocCard 保留 DOM 但隐藏（旧渲染函数继续写入）；
      原乙烯配置下拉 #selEthylene 移入新趋势卡头，沿用原 ID 与 change 监听
    ========================================================= */
@@ -114,12 +114,14 @@
     return raw.status === 'no_sensor' || (raw.o2 == null && raw.co2 == null && raw.c2h4 == null);
   }
 
-  /* 21VOC 模块：仅在实机 raw.voc 有效时显示数值；演示模式无 VOC 数据 */
+  /* 21VOC 模块：raw.voc 有效（实机 / 演示基线 / 实机缺项时的模拟补位）即显示数值 */
   function vocInfo() {
     var st = getState() || {};
     var v = (st.frame && st.frame.raw && st.frame.raw.voc) || null;
-    var ok = !!(st.real && v && v.ok !== false && v.voc != null);
-    return { ok: ok, real: !!st.real, raw: v, chip: ok ? '实时上报' : (st.real ? '未上报' : '未接入（演示）') };
+    var ok = !!(v && v.ok !== false && v.voc != null);
+    var sim = !!(ok && (!st.real || v.simFallback));
+    return { ok: ok, real: !!st.real, sim: sim, raw: v,
+      chip: ok ? (sim ? (st.real ? '模拟补位' : '演示基线') : '实时上报') : (st.real ? '未上报' : '未接入') };
   }
 
   /* ---------- 状态分档（与 pointStatuses / SEVERITY 口径一致） ---------- */
@@ -822,20 +824,23 @@
       '</div>';
     }).join('');
 
-    /* 21VOC 模块（仅在实机 raw.voc 有效时显示数值；演示模式如实标「未接入」） */
+    /* 21VOC 模块（实机 raw.voc 有效则为实测；演示 / 实机缺项时为贴近实机的模拟基线，并如实标注） */
     var vi = vocInfo();
     var vocSub;
     if (vi.ok) {
-      vocSub = 'TVOC ' + Number(vi.raw.voc).toFixed(0) + ' μg/m³ · HCHO ' + (vi.raw.hcho != null ? Number(vi.raw.hcho).toFixed(0) : '—') + ' μg/m³ · eCO₂ ' + (vi.raw.eco2 != null ? Number(vi.raw.eco2).toFixed(0) : '—') + ' ppm';
+      vocSub = (vi.sim ? (vi.real ? '模拟补位（实机未上报） · ' : '演示基线 · ') : '') +
+        'TVOC ' + Number(vi.raw.voc).toFixed(0) + ' μg/m³ · HCHO ' + (vi.raw.hcho != null ? Number(vi.raw.hcho).toFixed(0) : '—') + ' μg/m³ · eCO₂ ' + (vi.raw.eco2 != null ? Number(vi.raw.eco2).toFixed(0) : '—') + ' ppm';
     } else if (vi.real) {
       vocSub = '板端未上报 VOC 数据（raw.voc 缺失或 ok=false）· 不以 0 代替';
     } else {
-      vocSub = '演示模式未上报 · 不虚构 VOC 读数（实机接入后显示）';
+      vocSub = '演示模式未上报 VOC 数据';
     }
-    html += '<div class="ov-dev ga-dev" data-tone="' + (vi.ok ? 'ok' : 'off') + '" title="' + esc('21VOC 空气质量模块 · ' + vocSub) + '">' +
+    var vocChip = vi.ok ? (vi.sim ? '模拟' : '在线') : (vi.real ? '未上报' : '未接入');
+    var vocTone = vi.ok ? (vi.sim ? 'sim' : 'ok') : 'off';
+    html += '<div class="ov-dev ga-dev" data-tone="' + vocTone + '" title="' + esc('21VOC 空气质量模块 · ' + vocSub) + '">' +
       '<span class="ov-dev-ico" aria-hidden="true">' + icon('leaf') + '</span>' +
       '<span class="ov-dev-main"><span class="ov-dev-name">21VOC 空气质量模块</span><span class="ov-dev-sub">' + esc(vocSub) + '</span></span>' +
-      '<span class="ov-dev-side"><span class="ov-chip tone-' + (vi.ok ? 'ok' : 'off') + '">' + (vi.ok ? '在线' : (vi.real ? '未上报' : '未接入')) + '</span></span>' +
+      '<span class="ov-dev-side"><span class="ov-chip tone-' + vocTone + '">' + vocChip + '</span></span>' +
     '</div>';
 
     /* 采集链路 / 数据帧 */
@@ -1010,7 +1015,7 @@
   }
 
   /* =========================================================
-     7. VOC 指标（21VOC 模块 · 仅实机 raw.voc 有效时显示数值）
+     7. VOC 指标（21VOC 模块 · raw.voc 有效即显示；演示基线 / 模拟补位会如实标注）
      ========================================================= */
   function renderVoc() {
     var el = byId('gaVoc'); if (!el) return;
@@ -1046,13 +1051,15 @@
 
     var tag = byId('gaVocTag');
     if (tag) {
-      tag.textContent = vi.ok ? '21VOC · 实时数据' : (vi.real ? '21VOC · 未接入' : '演示模式 · 未上报');
-      tag.title = vi.ok ? '板端 21VOC 模块实机上报' : (vi.real ? '实机帧未携带有效 raw.voc（缺失或 ok=false），显示「— / 未接入」' : '演示模式无 VOC 数据，如实显示「— 演示」，不虚构 VOC 读数');
+      tag.textContent = vi.ok ? (vi.sim ? (vi.real ? '21VOC · 模拟补位' : '21VOC · 演示数据') : '21VOC · 实时数据') : (vi.real ? '21VOC · 未接入' : '演示模式 · 未上报');
+      tag.title = vi.ok ? (vi.sim ? (vi.real ? '实机帧未携带有效 raw.voc，数值为贴近实机的模拟补位，非实测' : '演示模式：贴近实机的 21VOC 模拟基线，非实测') : '板端 21VOC 模块实机上报')
+        : (vi.real ? '实机帧未携带有效 raw.voc（缺失或 ok=false），显示「— / 未接入」' : '演示模式未上报 VOC 数据');
     }
     var note = byId('gaVocNote');
     if (note) {
-      note.textContent = '数据来自板端 21VOC 空气质量模块（UART 9600 8N1，GPIO39/40）主动上报，与温度、能耗同一实时数据帧；' +
-        (vi.ok ? '当前为实机上报读数' : (vi.real ? '当前实机帧未上报有效 VOC 数据，显示「—」，不以 0 代替' : '当前为演示模式，未上报 VOC 数据，显示「— 演示」，不虚构读数')) +
+      note.textContent = '数据来自板端 21VOC 空气质量模块（UART 9600 8N1，GPIO20/GPIO1）主动上报，与温度、能耗同一实时数据帧；' +
+        (vi.ok ? (vi.sim ? (vi.real ? '当前实机帧未上报有效 VOC，显示的是贴近实机的模拟补位读数（非实测）' : '当前为演示模式，显示贴近实机的 21VOC 模拟基线（非实测）') : '当前为实机上报读数')
+               : (vi.real ? '当前实机帧未上报有效 VOC 数据，显示「—」，不以 0 代替' : '当前为演示模式，未上报 VOC 数据')) +
         '；参考 GB/T 18883-2022 室内空气质量标准（非方案判定阈值）：甲醛 ≤80 μg/m³、TVOC ≤600 μg/m³、CO₂ ≤1000 ppm（1 h 均值）；模块温度受 PCB 自热影响偏高，不作为库温使用。';
       note.title = note.textContent;
     }

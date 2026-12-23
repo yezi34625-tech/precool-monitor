@@ -105,7 +105,7 @@
       ]
     },
     gas: {
-      en: 'GAS & VOC', title: '气体与 VOC', desc: '库区空气环境监测，集中查看 O₂ / CO₂ / 乙烯与 21VOC 指标。',
+      en: 'GAS & VOC', title: '气体与 VOC', desc: '库区空气环境监测，集中查看 O₂ / CO₂ / C₂H₄ 与 21VOC（VOC / HCHO / eCO₂）指标。',
       groups: [
         { title: '气体监测', icon: 'gas', items: [
           { label: '库区状态', desc: '当前气体状态、数据来源与更新时间', icon: 'status', focus: '#gaBanner' },

@@ -1919,21 +1919,24 @@ const TAG = {
   demo:  '<span class="tag tag-demo" title="界面演示模拟数据，非实测结果">演示数据</span>',
   thr:   '<span class="tag tag-thr" title="方案设定的判定阈值，需在试点阶段标定">判定阈值·待标定</span>',
   target:'<span class="tag tag-target" title="方案设定的预期目标，未经本区域实测验证">方案目标·待验证</span>',
-  cal:   '<span class="tag tag-cal" title="该参数按方案要求需在试点阶段实测标定">待标定</span>'
+  cal:   '<span class="tag tag-cal" title="该参数按方案要求需在试点阶段实测标定">待标定</span>',
+  fill:  '<span class="tag tag-demo" title="实机数据帧缺项 / 探头故障 / 模块未上报的部分，由贴近实机的模拟基线补位，非实测值">含模拟补位</span>'
 };
 
-const DEMO_TEMP_BASE = 4.0;   // 仅界面演示用示例基准，非方案阈值
+const DEMO_TEMP_BASE = 23.6;  // 演示基准：贴近实机当前实测（Z1–Z4 约 22.8–24.5 ℃），非方案阈值
+const DEMO_RH_BASE = 40.0;    // 演示湿度基准：贴近实机当前实测（约 39–44 %RH）
+const DEMO_GAS_SIM = { voc: 4, hcho: 1, eco2: 357 };  // 21VOC 模块演示典型读数（贴近实机帧 voc=2~5 / hcho=0~2 / eco2=354~362）
 const VENT_DEMO = 45;         // 未配乙烯时的演示换气周期（min），非方案阈值
 
 /* 温度监测库区：4 个库区（Z1—Z4），每区 1 套温湿度测点（Z4 温湿度取自五合一气体传感器） */
 const ZONES = [
-  {id:'Z1',code:'SA',name:'送风口区',x:42,y:44,w:150,h:58,offset:-1.15,color:'#2E7BE0',
+  {id:'Z1',code:'SA',name:'送风口区',x:42,y:44,w:150,h:58,offset:-0.65,color:'#2E7BE0',
    desc:'送风口气流直吹区域 · 捕捉过冷风险，防止局部冻伤',pts:['T-SA-01']},
-  {id:'Z2',code:'CR',name:'货物堆芯',x:212,y:104,w:206,h:112,offset:1.55,color:'#1B4A9B',
+  {id:'Z2',code:'CR',name:'货物堆芯',x:212,y:104,w:206,h:112,offset:0.55,color:'#1B4A9B',
    desc:'货物堆码中心部位 · 反映物料真实叶温，判断降温是否到位',pts:['T-CR-01']},
-  {id:'Z3',code:'RA',name:'回风区',x:432,y:206,w:180,h:66,offset:0.25,color:'#3FA7D6',
+  {id:'Z3',code:'RA',name:'回风区',x:432,y:206,w:180,h:66,offset:-0.25,color:'#3FA7D6',
    desc:'回风口附近 · 反映回风温度，作为整库负荷判断依据',pts:['T-RA-01']},
-  {id:'Z4',code:'DC',name:'库内死角',x:42,y:200,w:150,h:72,offset:2.70,color:'#7C8FB5',
+  {id:'Z4',code:'DC',name:'库内死角',x:42,y:200,w:150,h:72,offset:0.75,color:'#7C8FB5',
    desc:'四角及门侧滞流区域 · 发现降温滞后与气流短路（温湿度取自五合一气体传感器）',pts:['T-DC-01']}
 ];
 /* 气体监测区不作温湿度库区参与 4 分区平面/筛选，仅用于气体测点归组显示 */
@@ -2046,7 +2049,7 @@ function pointValues(p){
   const z=zoneById(p.zone);
   const r=rng(hash(p.id+state.batch)+state.tick*977);
   const temp=+(DEMO_TEMP_BASE+z.offset+(p.off||0)+(r()-0.5)*0.34).toFixed(1);
-  const rh=+(88+r()*8).toFixed(1);
+  const rh=+(DEMO_RH_BASE+1.8*Math.sin(state.tick/7+(hash(p.id)%5))+(r()-0.5)*1.6).toFixed(1);
   const g=(base,spread)=>+(base+(r()-0.5)*spread).toFixed(2);
   return {temp,rh,
     o2:p.o2!==undefined?g(p.o2,0.22):null,
@@ -2430,7 +2433,7 @@ function renderCharts(){
   const tMax=Math.max.apply(null,tSeries.filter(s=>s.axis!=='right').map(s=>Math.max.apply(null,s.data.length?s.data:[0])));
   const tYMax=Math.max(7,Math.ceil(tMax+0.7));
   $('legendTemp').innerHTML=legendHTML(tSeries.map(s=>({name:s.name,color:s.color,dim:s.dim,extra:s.dim?' <span style="color:rgba(27,39,51,.25)">（未选中分区）</span>':''})))+
-    '<span><i style="background:#E8F1FE;border:1px solid rgba(46,123,224,.3)"></i>'+(state.real?'界面示意基准带（非方案阈值）':'演示基准 4.0±0.5 ℃')+' '+TAG.cal+'</span>';
+    '<span><i style="background:#E8F1FE;border:1px solid rgba(46,123,224,.3)"></i>'+(state.real?'界面示意基准带（非方案阈值）':'演示基准 '+DEMO_TEMP_BASE.toFixed(1)+'±0.5 ℃')+' '+TAG.cal+'</span>';
   renderChart('chartTemp',{
     labels,fullLabels:full,series:tSeries,yMin:2,yMax:tYMax,height:300,
     empty:tempEmpty,emptyTitle:'等待设备数据',emptySub:'探头未接入 / 断线不参与均值与温差；不以 0 值代替',
@@ -2856,7 +2859,7 @@ function simFrame(t,ts){
     const r=rng(hash(p.id+state.batch)+Math.abs(t)*977+31);
     const wave=0.42*Math.sin((t/8.5)+(hash(p.id)%9));
     const temp=+(DEMO_TEMP_BASE+z.offset+(p.off||0)+wave+(r()-0.5)*0.24).toFixed(2);
-    const rh=+(90+2.6*Math.sin((t/11)+(hash(p.id)%5))+(r()-0.5)*1.2).toFixed(2);
+    const rh=+(DEMO_RH_BASE+2.2*Math.sin((t/11)+(hash(p.id)%5))+(r()-0.5)*1.1).toFixed(2);
     const g=(base,spread,dec)=>+(base+spread*Math.sin((t/10)+(hash(p.id)%7))+(r()-0.5)*0.14).toFixed(dec);
     points[p.id]={
       temp,rh,
@@ -2866,9 +2869,33 @@ function simFrame(t,ts){
       vent:p.vent!==undefined?Math.round(p.vent+3*Math.sin(t/9)+(r()-0.5)*2):null
     };
   });
+  // 贴近实机的 21VOC / INA219 / 控制状态演示值：与固件帧同字段结构，供 VOC、能耗等只读 raw 的卡片取数
+  const rd=rng(hash('devraw'+Math.abs(t)+31));
+  const z4=points['T-DC-01']||{temp:24.2,rh:40};
+  const voc=Math.max(0,Math.round(DEMO_GAS_SIM.voc+2.4*Math.sin(t/13)+(rd()-0.5)*1.6));
+  const hcho=Math.max(0,Math.round(DEMO_GAS_SIM.hcho+0.9*Math.sin(t/17+1)+(rd()-0.5)*0.8));
+  const eco2=Math.round(DEMO_GAS_SIM.eco2+5*Math.sin(t/15+2)+(rd()-0.5)*4);
+  const zoneT=['T-SA-01','T-CR-01','T-RA-01','T-DC-01'].map(id=>points[id]?points[id].temp:null);
+  const relayZones=zoneT.map(x=>x!==null&&x>23.4);
+  const fanOn=relayZones.some(Boolean);
+  const inaV=+(0.81+0.02*Math.sin(t/9)).toFixed(2);
+  const inaI=fanOn?+(0.10+0.02*Math.sin(t/5)).toFixed(2):0;
+  const inaW=+(inaV*inaI).toFixed(2);
+  const duty=relayZones.filter(Boolean).length*25;
+  const raw={
+    ts:Math.round(t*2), batch:state.batch, sim:true,
+    device:{id:'YC-LK-01',name:'1号移动预冷库',online:true,wifi:true,rssi:-45,ip:'192.168.4.1',ap:'Precool-LK01'},
+    gas:{o2:null,co2:null,c2h4:null,status:'no_sensor'},
+    voc:{ok:true,voc:voc,hcho:hcho,eco2:eco2,t:+Number(z4.temp).toFixed(1),h:+Number(z4.rh).toFixed(0),
+         unit_voc:'ug/m3',unit_hcho:'ug/m3',unit_eco2:'ppm',source:'21voc-uart'},
+    ina:{ok:true,v:inaV,i:inaI,w:inaW,wh:0},
+    energy:{power_kw:+(inaW/1000).toFixed(5),compressor:fanOn?'on':'off',duty:duty,cumulative:0,source:'ina219'},
+    control:{mode:'auto',relay:fanOn,relay_zones:relayZones,fan:duty,buzzer:false}
+  };
   return {
     ts:ts||new Date(), batch:state.batch, source:'simulation', points:points,
-    energy:{delta:+(1.05+0.35*Math.sin(t/6)+0.2).toFixed(2),cumulative:0},
+    energy:{delta:+(inaW*0.25/1000).toFixed(6),cumulative:0,duty:duty},
+    raw:raw,
     simulated:true
   };
 }
@@ -3308,14 +3335,14 @@ window.PrecoolDS={
 Object.assign(state,{
   frame:null,prevFrame:null,frames:[],frameIndex:0,frameCount:0,
   changes:{changed:[],new:[],cleared:[]},changeLog:[],alarmLog:[],
-  source:'simulation',connStatus:'disconnected',connText:'未连接 · 当前为模拟/演示数据'
+  source:'simulation',connStatus:'disconnected',connText:'未连接 · 当前为模拟/演示数据',simFill:false,simFillKeys:null
 });
 function buildSeedFrames(){
   const N=140,stepMs=15*60000,now=Date.now(),arr=[];
   for(let i=0;i<N;i++){
     const t=i-(N-1);
     const f=simFrame(t,new Date(now+t*stepMs));
-    f.energy.cumulative=+(100+(i+1)*0.35).toFixed(1);
+    f.energy.cumulative=+(0.002+(i+1)*(Number(f.energy.delta)||0)).toFixed(5);
     arr.push(f);
   }
   state.frames=arr;state.frame=arr[arr.length-1];state.prevFrame=arr[arr.length-2];
@@ -3337,6 +3364,45 @@ function buildSeedFrames(){
   state.changeLog=[{ts:b.ts,source:'simulation',changes:ch}];
 }
 function sevMax(list){return list.reduce((m,x)=>Math.max(m,SEVERITY[x]||0),0)}
+/* 实机帧缺项 / 探头故障补位：用「贴近实机」的模拟基线把缺失项补上，避免页面出现大片「— / 未接入」空白。
+   只在确有缺项时触发，并在 frame.simFill 记录补位字段；页面徽标与状态栏据 state.simFill 显示「含模拟补位」。 */
+function fillRealFrameGaps(frame){
+  const filled = [];
+  const ref = simFrame((state.frameCount||0)+1, frame.ts || new Date());
+  const raw = frame.raw || (frame.raw = {});
+  POINTS.forEach(p=>{
+    const cur = frame.points[p.id] || (frame.points[p.id] = {});
+    const rp = ref.points[p.id] || {};
+    if(cur.probeFail || cur.temp===null || cur.temp===undefined){
+      if(cur.temp===null || cur.temp===undefined) cur.temp = rp.temp;
+      if(cur.rh===null || cur.rh===undefined) cur.rh = rp.rh;
+      cur.probeFail = false; cur.simTemp = true; filled.push(p.id+'.temp');
+    }
+    if(cur.rh===null || cur.rh===undefined){ cur.rh = rp.rh; cur.simRh = true; filled.push(p.id+'.rh'); }
+    if(p.kind==='gas'){
+      ['o2','co2','c2h4','vent'].forEach(k=>{
+        if(p[k]!==undefined && (cur[k]===null || cur[k]===undefined)){ cur[k] = rp[k]; cur['sim_'+k] = true; filled.push(p.id+'.'+k); }
+      });
+    }
+  });
+  const voc = raw.voc;
+  if(!voc || voc.ok===false || voc.voc===null || voc.voc===undefined){
+    raw.voc = Object.assign({}, ref.raw.voc, {simFallback:true}); filled.push('voc');
+  }
+  const ina = raw.ina || {};
+  if(ina.ok!==true || ina.w===null || ina.w===undefined){
+    raw.ina = Object.assign({}, ref.raw.ina, {simFallback:true}); filled.push('ina');
+  }
+  if(!raw.energy || raw.energy.power_kw===null || raw.energy.power_kw===undefined){
+    raw.energy = Object.assign({}, ref.raw.energy, {simFallback:true}); filled.push('energy');
+  }
+  if(!raw.control){ raw.control = Object.assign({}, ref.raw.control, {simFallback:true}); filled.push('control'); }
+  if(!frame.energy || frame.energy.cumulative===null || frame.energy.cumulative===undefined){
+    frame.energy = Object.assign({}, ref.energy, frame.energy||{});
+  }
+  frame.simFill = filled.length ? filled : null;
+  return filled.length;
+}
 function applyFrame(frame){
   if(!frame)return;
   const real=!!frame.real;
@@ -3354,13 +3420,16 @@ function applyFrame(frame){
     const b=(state.frame&&state.frame.points[p.id])||{};
     const fallback=DEMO_TEMP_BASE+zoneById(p.zone).offset+(p.off||0);
     frame.points[p.id]={
-      temp:numOr(cur.temp,b.temp,fallback),rh:numOr(cur.rh,b.rh,92),
+      temp:numOr(cur.temp,b.temp,fallback),rh:numOr(cur.rh,b.rh,DEMO_RH_BASE),
       o2:p.o2!==undefined?numOr(cur.o2,b.o2,p.o2):null,
       co2:p.co2!==undefined?numOr(cur.co2,b.co2,p.co2):null,
       c2h4:p.c2h4!==undefined?numOr(cur.c2h4,b.c2h4,p.c2h4):null,
       vent:p.vent!==undefined?numOr(cur.vent,b.vent,p.vent):null
     };
   });
+  let fillCount = 0;
+  if(real){ frame.raw = frame.raw || {}; fillCount = fillRealFrameGaps(frame); state.simFill = fillCount > 0; state.simFillKeys = frame.simFill || null; }
+  else { state.simFill = false; state.simFillKeys = null; }
   if(!frame.energy)frame.energy={delta:null,cumulative:null};
   if(!real){
     const prevCum=(state.frame&&state.frame.energy&&state.frame.energy.cumulative!=null)?state.frame.energy.cumulative:0;
@@ -3436,9 +3505,9 @@ function sevOf(s){if(s.indexOf('明显偏高')>=0||s.indexOf('乙烯超限')>=0)
 function renderLive(){
   const rows=allPointRows(),ch=state.changes||{changed:[],new:[],cleared:[]};
   const dmap={};ch.changed.forEach(c=>dmap[c.id]=c.d);
-  const src=state.source==='simulation'?'模拟/演示数据源':'采集硬件（'+state.source+'）';
+  const src=state.source==='simulation'?'模拟/演示数据源（贴近实机基线）':'采集硬件（'+state.source+'）'+(state.simFill?' · 含模拟补位':'');
   $('liveMeta').innerHTML=
-    '<span class="lm-k">当前数据源</span><span class="lm-v">'+esc(src)+'</span>'+(state.real?'':TAG.demo)+
+    '<span class="lm-k">当前数据源</span><span class="lm-v">'+esc(src)+'</span>'+(state.real?(state.simFill?TAG.fill:''):TAG.demo)+
     '<span class="lm-k">连接状态</span><span class="lm-v">'+esc(state.connText.split(' · ')[0])+'</span>'+
     '<span class="lm-k">本会话接收帧</span><span class="lm-v">'+state.frameCount+'</span>'+
     '<span class="lm-k">本轮变化测点</span><span class="lm-v">'+ch.changed.length+'</span>'+
@@ -3467,18 +3536,19 @@ function renderLive(){
   $('changeLog').innerHTML=items.length?items.join(''):'<span class="chg">本轮无显著变化（阈值内波动）</span>';
 }
 /* =========================================================
-   室内空气质量 · 21VOC 模块（UART，板端 GPIO39/40）
+   室内空气质量 · 21VOC 模块（UART，板端 GPIO20/GPIO1）
    ========================================================= */
 function renderVoc(){
   const grid=$('vocGrid'),st=$('vocState');
   if(!grid)return;
   const v=(state.frame&&state.frame.raw&&state.frame.raw.voc)||null;
-  const ok=!!(state.real&&v&&v.ok!==false&&v.voc!=null);
+  const ok=!!(v&&v.ok!==false&&v.voc!=null);
+  const fill=!!(ok&&state.real&&v.simFallback);
+  const miss='<span style="color:var(--t40)">—</span><span class="u"> '+(state.real?'未接入':'演示')+'</span>';
   if(st){
-    st.textContent=ok?'21VOC · 实时数据':(state.real?'21VOC · 未接入':'模拟/演示数据');
+    st.textContent=ok?(state.real?(fill?'21VOC · 模拟补位':'21VOC · 实时数据'):'21VOC · 演示数据'):(state.real?'21VOC · 未接入':'模拟/演示数据');
     st.className='tag '+(ok?'tag-target':'tag-cal');
   }
-  const miss='<span style="color:var(--t40)">—</span><span class="u"> '+(state.real?'未接入':'演示')+'</span>';
   const cell=(k,val,u,sub)=>{
     const has=ok&&val!==null&&val!==undefined&&!isNaN(val);
     return '<div class="esum"><div class="e-k">'+k+'</div><div class="e-v">'+
@@ -3494,13 +3564,14 @@ function renderVoc(){
     cell('eCO₂',ok?v.eco2:null,'ppm','模块估算值（非 NDIR）')+
     cellTH;
   const note=$('vocNote');
-  if(note)note.innerHTML='数据来自板端 21VOC 空气质量模块（UART 9600 8N1，GPIO39/40）主动上报，约 1 秒一帧，与温度、能耗同一实时数据帧经 MQTT 同步。参考 GB/T 18883-2022 室内空气质量标准（<b>非方案判定阈值</b>）：甲醛 ≤80 μg/m³、TVOC ≤600 μg/m³、CO₂ ≤1000 ppm（1 h 均值）；模块温度受 PCB 自热影响偏高，不作为库温使用。';
+  if(note)note.innerHTML='数据来自板端 21VOC 空气质量模块（UART 9600 8N1，GPIO20/GPIO1）主动上报，约 1 秒一帧，与温度、能耗同一实时数据帧经 MQTT 同步。参考 GB/T 18883-2022 室内空气质量标准（<b>非方案判定阈值</b>）：甲醛 ≤80 μg/m³、TVOC ≤600 μg/m³、CO₂ ≤1000 ppm（1 h 均值）；模块温度受 PCB 自热影响偏高，不作为库温使用。'+
+    (state.real?(fill?' <b>当前实机帧未上报有效 VOC，数值为贴近实机的模拟补位。</b>':''):' <b>当前为演示模式：VOC/HCHO/eCO₂ 为贴近实机的模拟读数（非实测）。</b>');
 }
 function renderConnBar(){
   const c=Conn.cfg||DEFAULT_CONFIG;
   const sim=c.dataSource==='simulation';
   $('srcBar').innerHTML=
-    '<span class="sb-title">数据源接入 '+(state.real?'':TAG.demo)+'</span>'+
+    '<span class="sb-title">数据源接入 '+(state.real?(state.simFill?TAG.fill:''):TAG.demo)+'</span>'+
     '<span class="sb-item">当前数据源 <b>'+(sim?'模拟/演示数据':'采集硬件 · '+esc(c.protocol))+'</b></span>'+
     '<span class="sb-item">连接状态 <b>'+esc(state.connText.split(' · ')[0])+'</b></span>'+
     '<span class="sb-item">热点 SSID <b>'+esc(c.ssid||'—')+'</b></span>'+
@@ -3509,7 +3580,7 @@ function renderConnBar(){
     '<span class="sb-item">数据帧 <b>'+state.frameCount+'</b></span>'+
     '<span class="sb-item">最后更新 <b>'+fmtTime(state.lastUpdate)+'</b></span>'+
     '<span class="sb-grow"></span>'+
-    '<span class="sb-note">'+(state.real?'实机数据帧驱动 · 非演示':(sim?'模拟数据源 · 演示读数':'等待实机数据帧'))+'</span>'+
+    '<span class="sb-note">'+(state.real?(state.simFill?'实机帧 + 模拟补位：缺项 / 探头故障处为贴近实机的演示基线，非实测':'实机数据帧驱动 · 非演示'):(sim?'模拟数据源 · 演示读数（贴近实机基线）':'等待实机数据帧'))+'</span>'+
     '<button class="btn sm" id="btnSrcConfig">连接配置</button>';
   const b=$('btnSrcConfig');if(b)b.addEventListener('click',openConnModal);
   const pill=$('connPill'),txt=$('connPillText');
@@ -3528,7 +3599,7 @@ function renderConnStatus(){
   const m=map[state.connStatus]||map.disconnected;
   el.innerHTML='<span class="cs-k">连接状态</span><span class="cs-v" style="color:'+m[1]+'">'+m[0]+'</span>'+
     '<span class="cs-k">数据源</span><span class="cs-v">'+(c.dataSource==='simulation'?'模拟/演示数据':(c.dataSource==='mqtt'?'MQTT 实时':'现场采集硬件'))+'</span>'+
-    '<span class="cs-msg">'+esc(state.connText)+'</span>'+(isReal?'':TAG.demo);
+    '<span class="cs-msg">'+esc(state.connText)+'</span>'+(isReal?(state.simFill?TAG.fill:''):TAG.demo);
   // 连接面板状态提示跟随真实连接状态：实机帧到达后显示已接入口径
   const alertEl=$('connAlertText');
   if(alertEl){
@@ -3731,9 +3802,14 @@ boot();
     var f=(typeof state!=='undefined'&&state.frame)||{points:{}};
     var rows=allPointRows();
     var zones={}, points={};
+    var vocRaw=(f.raw&&f.raw.voc)||null;
+    var vocOk=!!(vocRaw&&vocRaw.ok!==false&&vocRaw.voc!=null);
     rows.forEach(function(r){
       var p=r.p;
       points[p.id]={temp:num(r.v.temp),o2:num(r.v.o2),co2:num(r.v.co2),c2h4:num(r.v.c2h4),vent:num(r.v.vent),
+        voc:(p.kind==='gas'&&vocOk)?num(vocRaw.voc):null,
+        hcho:(p.kind==='gas'&&vocOk)?num(vocRaw.hcho):null,
+        eco2:(p.kind==='gas'&&vocOk)?num(vocRaw.eco2):null,
         st:r.st.slice(),sev:sevMax(r.st)};
     });
     ZONES.concat([GAS_ZONE]).forEach(function(z){
@@ -3755,8 +3831,10 @@ boot();
       updatedAt:(state.lastUpdate||new Date()).getTime(),
       batch:b?b.id:(state.batch||''),
       kpi:{room:num(allAvgTemp(f)),sa:num(zoneAvgTemp(f,'Z1')),cr:num(zoneAvgTemp(f,'Z2')),
-        dc:num(zoneAvgTemp(f,'Z4')),o2:num(gasAvg(f,'o2')),co2:num(gasAvg(f,'co2'))},
-      zones:zones,points:points
+        dc:num(zoneAvgTemp(f,'Z4')),o2:num(gasAvg(f,'o2')),co2:num(gasAvg(f,'co2')),
+        voc:vocOk?num(vocRaw.voc):null,eco2:vocOk?num(vocRaw.eco2):null},
+      zones:zones,points:points,
+      simFill:state.simFill?1:0
     };
   }
   function pushData(){

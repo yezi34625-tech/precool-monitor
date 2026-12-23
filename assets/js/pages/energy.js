@@ -193,6 +193,16 @@
       out.cumKwh = cumKwhS;
       out.cumWh = fanTotal(cumS);
       out.valid = (out.bar !== null) || (out.cumWh !== null);
+      /* 演示/模拟帧同样可带 raw.ina / raw.energy / raw.control（与固件同字段），有则展示并标注演示值 */
+      out.powerW = (ina.ok && num(ina.w) !== null) ? +num(ina.w).toFixed(2) : null;
+      out.inaOk = !!ina.ok;
+      out.compressor = (re.compressor === undefined || re.compressor === null) ? null : String(re.compressor);
+      out.duty = num(re.duty);
+      out.relay = (ctl.relay === true || ctl.relay === false) ? ctl.relay : null;
+      out.fan = num(ctl.fan);
+      out.mode = (ctl.mode === undefined || ctl.mode === null) ? null : String(ctl.mode);
+      out.device = raw.device || null;
+      out.zonesOn = Array.isArray(ctl.relay_zones) ? ctl.relay_zones.filter(Boolean).length : null;
     }
     return out;
   }
@@ -407,7 +417,7 @@
     /* KPI3 分时用电峰值 */
     var ratio = (s.peak && s.mean) ? (s.peak.v / s.mean) : null;
     var k3sub = s.peak
-      ? ('峰值时刻 <b>' + esc(d.labels[s.peak.i]) + '</b> · 均值×<b>' + ratio.toFixed(2) + '</b> · 有效帧 <b>' + s.count + '/' + d.cfg.n + '</b>')
+      ? ('峰值时刻 <b>' + esc(d.labels[s.peak.i]) + '</b> · ' + (ratio === null ? '区间均值为 0 · 均值比 —' : '均值×<b>' + ratio.toFixed(2) + '</b>') + ' · 有效帧 <b>' + s.count + '/' + d.cfg.n + '</b>')
       : ('暂无有效分时用电帧 · 有效帧 <b>0/' + d.cfg.n + '</b>');
     var k3 = kpiCard({
       cls: 'en-kpi-peak', icon: 'trend', label: '分时用电峰值', tag: ratio === null ? '—' : ('×' + ratio.toFixed(2)),
@@ -785,7 +795,15 @@
 
     /* 压缩机 */
     if (!st.real) {
-      rows.push({ icon: 'fan', name: '压缩机', tone: 'off', txt: '未接入', sub: '仅实机板端上报压缩机状态 / 占空比' });
+      if (cur.compressor !== null || cur.duty !== null) {
+        var compS = cur.compressor;
+        rows.push({
+          icon: 'fan', name: '压缩机', tone: compS === 'on' ? 'info' : 'off', txt: '演示值',
+          sub: (compS === 'on' ? '运行中' : (compS === 'off' ? '已停机' : '—')) + ' · 占空比 ' + (cur.duty === null ? '—' : cur.duty + '%') + ' · 单台 ' + (cur.powerW === null ? '—' : cur.powerW.toFixed(2) + ' W')
+        });
+      } else {
+        rows.push({ icon: 'fan', name: '压缩机', tone: 'off', txt: '未接入', sub: '仅实机板端上报压缩机状态 / 占空比' });
+      }
     } else {
       var comp = cur.compressor;
       var cTxt = comp === 'on' ? '运行中' : (comp === 'off' ? '已停机' : '—');
@@ -797,7 +815,15 @@
 
     /* 控制输出 */
     if (!st.real) {
-      rows.push({ icon: 'toggle', name: '控制输出', tone: 'off', txt: '未接入', sub: '仅实机板端上报继电器 / 风扇 / 模式' });
+      if (cur.relay !== null || cur.fan !== null || cur.mode !== null) {
+        rows.push({
+          icon: 'toggle', name: '控制输出', tone: cur.relay === true ? 'info' : 'off',
+          txt: '演示值',
+          sub: (cur.relay === true ? '继电器吸合' : (cur.relay === false ? '继电器断开' : '—')) + ' · 分区开 ' + (cur.zonesOn === null ? '—' : cur.zonesOn + '/4') + ' · 风扇 ' + (cur.fan === null ? '—' : cur.fan) + (cur.mode ? ' · ' + cur.mode : '')
+        });
+      } else {
+        rows.push({ icon: 'toggle', name: '控制输出', tone: 'off', txt: '未接入', sub: '仅实机板端上报继电器 / 风扇 / 模式' });
+      }
     } else {
       var relay = cur.relay, fan = cur.fan, mode = cur.mode;
       rows.push({
@@ -816,7 +842,11 @@
         sub: (dev.name || dev.id || '采集终端') + (num(dev.rssi) !== null ? ' · RSSI ' + num(dev.rssi) + ' dBm' : '') + (dev.ip ? ' · ' + dev.ip : '')
       });
     } else if (!st.real) {
-      rows.push({ icon: 'cpu', name: '采集终端', tone: 'sim', txt: '演示', sub: '未连接实机终端 · 模拟数据源' });
+      var devS = cur.device || {};
+      rows.push({
+        icon: 'cpu', name: '采集终端', tone: 'sim', txt: '模拟源',
+        sub: (devS.name || devS.id || '模拟数据源') + (devS.ip ? ' · ' + devS.ip : '') + ' · 未连接实机'
+      });
     } else {
       rows.push({ icon: 'cpu', name: '采集终端', tone: 'off', txt: '未知', sub: '当前帧未上报终端信息' });
     }
@@ -1421,7 +1451,7 @@
       syncTable(ctx);
       bindHover();
     } catch (err) {
-      if (window.console && console.error) console.error('[V2 energy]', err);
+      if (window.console && console.error) console.error('[V2 energy]', err && err.stack ? err.stack : err);
     }
   }
   function schedule() {

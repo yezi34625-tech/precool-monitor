@@ -625,14 +625,15 @@
     else if (!camTxt) { camTone = 'off'; camWord = '未知'; }
     var camSub = 'QVGA 320×240 · ' + esc(camTxt || '未初始化') + ' <button type="button" class="ov-link" data-ov-cam>查看画面' + icon('arrow') + '</button>';
 
-    /* 21VOC 模块 */
+    /* 21VOC 模块（演示模式为贴近实机的模拟基线；实机缺项时为模拟补位并如实标注） */
     var vocRaw = st.frame && st.frame.raw ? st.frame.raw.voc : null;
-    var vocOk = !!(st.real && vocRaw && vocRaw.ok !== false && num(vocRaw.voc) !== null);
-    var vocTone = vocOk ? 'ok' : 'off';
-    var vocTxt = vocOk ? '在线' : '未接入';
+    var vocOk = !!(vocRaw && vocRaw.ok !== false && num(vocRaw.voc) !== null);
+    var vocSim = !!(vocOk && (!st.real || vocRaw.simFallback));
+    var vocTone = vocOk ? (vocSim ? 'sim' : 'ok') : 'off';
+    var vocTxt = vocOk ? (vocSim ? (st.real ? '模拟补位' : '演示值') : '在线') : '未接入';
     var vocSub = vocOk
-      ? ('VOC ' + num(vocRaw.voc).toFixed(0) + ' μg/m³ · 模块上报')
-      : (st.real ? '21VOC 模块未上报数据' : '仅实机 21VOC 模块上报 · 演示模式未接入');
+      ? ('VOC ' + num(vocRaw.voc).toFixed(0) + ' μg/m³ · ' + (vocSim ? (st.real ? '实机未上报，模拟补位' : '贴近实机的演示基线') : '模块上报'))
+      : '21VOC 模块未上报数据';
 
     /* 数据链路 */
     var sim = !st.real, proto = '';
